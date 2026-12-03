@@ -21,6 +21,7 @@ export interface PhoenixScores {
   postUnexploredScore: number;  // Probability that the post is under-explored
   postVideoScore?: number;       // Post-video probability
   grokAnalyzeScore?: number;     // Grok-analyze click probability
+  completionScore?: number;      // Video completion probability
 
   // Negative behaviors
   notInterestedScore: number;   // Not interested probability
@@ -263,6 +264,7 @@ export interface WeightConfig {
   postUnexploredWeight: number;
   postVideoWeight: number;
   grokAnalyzeWeight: number;
+  completionWeight: number;
 
   // Negative weights
   notInterestedWeight: number;
@@ -277,6 +279,7 @@ export interface WeightConfig {
 
   // Weighted scorer controls
   minVideoDurationMs: number;
+  completionMinVideoDurationMs: number;
   enableQuotedVqvDurationCheck: boolean;
   negativeScoresOffset: number;
   enableMultiplicativePostUnexplored?: boolean;

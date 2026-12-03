@@ -6,18 +6,18 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '52d45989090e63992ba04e4f6cfccd73bf8cc05c',
-  shortCommit: '52d4598',
-  releasedAt: '2026-11-25',
-  paramsSyncedAt: '2026-11-24T16:00:39Z',
+  commit: '134239ebb5283c0bc824e76800ceb1e2a0a092ec',
+  shortCommit: '134239e',
+  releasedAt: '2026-12-02',
+  paramsSyncedAt: '2026-12-01T16:00:28Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
-  aggregationType: 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION',
-  // 25 probability heads plus dwell_time and click_dwell_time; excursion adds 2.
-  baseOutputHeadCount: 27,
+  aggregationType: 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION_ALL_COVERED',
+  // 26 probability heads plus dwell_time and click_dwell_time; excursion adds 2.
+  baseOutputHeadCount: 28,
   excursionOutputHeadCount: 2,
-  outputContractHeadCount: 29,
+  outputContractHeadCount: 30,
 } as const;
 
 export const SOURCE_DEFAULTS = {
@@ -78,10 +78,13 @@ export const VM_RANKER_DPP_DEFAULTS = {
   windowSidLambda: 0,
 } as const;
 
-/** VMRanker engagement-ineligible input added in the 2026-11-19 upstream commit. The switch stays off. */
+/** VMRanker safety labels added in the 2026-11-19 sync; negative sentiment joined in the 2026-12-02 sync. */
 export const VM_RANKER_ENGAGEMENT_DEFAULTS = {
-  sendEngagementIneligible: false,
+  sendEngagementIneligible: true,
   maxCandidates: 200,
+  // Ranker-side demotion and content-dedup payloads stay off.
+  negativityDemotion: false,
+  sendContentDedupInputs: false,
 } as const;
 
 /** Value-model mode added in the 2026-11-17 upstream commit. Defaults keep the weighted path. */
@@ -113,6 +116,12 @@ export const HYDRATOR_DEFAULTS = {
   bidirectionalFollow: true,
   allAuthorFollow: true,
   engagementCounts: true,
+  authorEngagementCounts: true,
+  extendedPostEngagementCounts: true,
+  // Explicit refresh keeps the cached-posts path only when this is set.
+  skipCachedPostsOnExplicitRefresh: false,
+  // Sends the account age to Phoenix only when on.
+  userSignupTime: true,
   semanticIds: true,
   followingRepliedUsers: false,
   mutualFollowJaccard: false,
@@ -130,6 +139,8 @@ export const FILTER_DEFAULTS = {
   newUserSoftNsfw: false,
   newUserMinEngagement: {
     enabled: false,
+    // Explicit conditions replace the legacy metric/mode/threshold below when non-empty.
+    conditions: [] as readonly string[],
     metric: 'fav' as const,
     useRatio: true,
     threshold: 0.004,
@@ -227,6 +238,16 @@ export const VIDEO_CAROUSEL_DEFAULTS = {
   // Popular-video candidates and their popular-only restriction stay off.
   popularVideoSource: SOURCE_DEFAULTS.popularVideo.enabled,
   popularOnly: false,
+  // "See less often" hides the carousel for this many hours after a tap.
+  seeLessOften: false,
+  seeLessOftenHideHours: 72,
+  // Carousel value model stays off; the weights apply only when switched on.
+  valueModelWeight: 0,
+  valueModelNotDwelledPowerExponent: -0.5,
+  valueModelNotDwelledPowerOffset: 0.11,
+  valueModelEngageBias: 0.1,
+  valueModelDwellTimeWeight: 0.03,
+  valueModelVideoContinuationWeight: 0.018,
   embeddingVersion: 'v8_search_1',
   fatigueMinutes: 60,
   position: 6,
@@ -260,8 +281,9 @@ export const UPSTREAM_DEFAULT_WEIGHTS: WeightConfig = {
   postUnexploredWeight: 0.015,
   postVideoWeight: 0,
   grokAnalyzeWeight: 0,
+  completionWeight: 0,
 
-  notInterestedWeight: -53.07,
+  notInterestedWeight: -55.72,
   blockAuthorWeight: -31.2,
   muteAuthorWeight: -58.8,
   reportWeight: -234,
@@ -270,6 +292,7 @@ export const UPSTREAM_DEFAULT_WEIGHTS: WeightConfig = {
   clickDwellTimeWeight: 0.385,
 
   minVideoDurationMs: 10_000,
+  completionMinVideoDurationMs: 30_000,
   enableQuotedVqvDurationCheck: false,
   negativeScoresOffset: 0.001,
   postUnexploredInNetworkOnly: true,

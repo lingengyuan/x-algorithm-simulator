@@ -113,6 +113,10 @@ export function simulatePhoenixScores(tweet: TweetInput, seed?: number): Phoenix
   const clickDwellTime = Math.max(0.25, dwellTime * clickScore * (0.7 + rng() * 0.6));
   // Drawn last so existing seeded fixture scores stay stable.
   const grokAnalyzeScore = clamp(engagement * 0.18 + (rng() - 0.5) * 0.06);
+  // Completion is scored only for videos longer than the published 30 s gate.
+  const completionScore = tweet.hasMedia === 'video'
+    ? clamp(vqvScore * 0.7 + (rng() - 0.5) * 0.1)
+    : 0;
   // Home excursion heads are continuous seconds returned only for the home request.
   const homeVideoContinuationSecs = tweet.hasMedia === 'video'
     ? dwellTime * videoOpenScore * (0.5 + rng())
@@ -140,6 +144,7 @@ export function simulatePhoenixScores(tweet: TweetInput, seed?: number): Phoenix
     postUnexploredScore,
     postVideoScore: tweet.hasMedia === 'video' ? clamp(replyScore * 0.1) : 0,
     grokAnalyzeScore,
+    completionScore,
     notInterestedScore,
     blockAuthorScore,
     muteAuthorScore,
@@ -190,6 +195,8 @@ export function computeWeightedScore(
   const quotedVqvEligible =
     !weights.enableQuotedVqvDurationCheck ||
     (candidate.quotedVideoDurationMs ?? 0) > weights.minVideoDurationMs;
+  const completionEligible =
+    (candidate.videoDurationMs ?? 0) > weights.completionMinVideoDurationMs;
   const postUnexploredActive = !weights.postUnexploredInNetworkOnly || candidate.inNetwork;
 
   const terms: Array<[string, number]> = [
@@ -225,6 +232,7 @@ export function computeWeightedScore(
     ['post_unexplored', apply(scores.postUnexploredScore, postUnexploredActive ? weights.postUnexploredWeight : 0)],
     ['post_video', apply(scores.postVideoScore, weights.postVideoWeight)],
     ['grok_analyze', apply(scores.grokAnalyzeScore, weights.grokAnalyzeWeight)],
+    ['completion', apply(scores.completionScore, completionEligible ? weights.completionWeight : 0)],
   ];
 
   let positive = 0;
@@ -253,7 +261,8 @@ export function computeWeightedScore(
     weights.quotedClickWeight +
     weights.quotedVqvWeight +
     weights.followAuthorWeight +
-    weights.postUnexploredWeight + weights.postVideoWeight + weights.grokAnalyzeWeight;
+    weights.postUnexploredWeight + weights.postVideoWeight + weights.grokAnalyzeWeight +
+    weights.completionWeight;
   const configuredNegativeWeightSum = -(
     weights.notInterestedWeight +
     weights.blockAuthorWeight +
@@ -351,6 +360,7 @@ export const SCORE_LABELS: Record<DisplayScoreKey, {
   postUnexploredScore: { name: 'Post Unexplored', nameZh: '未充分探索', type: 'positive' },
   postVideoScore: { name: 'Post Video', nameZh: '发布视频', type: 'positive' },
   grokAnalyzeScore: { name: 'Grok Analyze', nameZh: 'Grok 分析', type: 'positive' },
+  completionScore: { name: 'Video Completion', nameZh: '视频完播', type: 'positive' },
   notInterestedScore: { name: 'Not Interested', nameZh: '不感兴趣', type: 'negative' },
   blockAuthorScore: { name: 'Block', nameZh: '屏蔽', type: 'negative' },
   muteAuthorScore: { name: 'Mute', nameZh: '静音', type: 'negative' },

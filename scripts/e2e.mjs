@@ -17,7 +17,7 @@ const downloads = await mkdtemp(resolve(tmpdir(), 'x-simulator-e2e-'));
 await mkdir(output, { recursive: true });
 const task = await taskSpace(options.has('space') ? Number(options.get('space')) : `X simulator E2E ${options.get('run') || Date.now()}`);
 const page = task.page('p1');
-const report = { runId: options.get('run'), status: 'running', upstream: '52d45989090e63992ba04e4f6cfccd73bf8cc05c', browser: 'ego-browser', startedAt: new Date().toISOString(), checks: [], screenshots: [], traces: [] };
+const report = { runId: options.get('run'), status: 'running', upstream: '134239ebb5283c0bc824e76800ceb1e2a0a092ec', browser: 'ego-browser', startedAt: new Date().toISOString(), checks: [], screenshots: [], traces: [] };
 let language = 'en';
 const label = (en, zh) => language === 'en' ? en : zh;
 const check = (name, detail) => { report.checks.push({ name, status: 'passed', detail }); console.log(`PASS ${name}`); };
@@ -145,7 +145,7 @@ async function exportTrace(name) {
   const trace = JSON.parse(raw.toString('utf8'));
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-11-24T16:00:39Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-01T16:00:28Z');
   assert.equal(trace.config.weights.postVideoWeight, 0);
   assert.equal(trace.config.weights.grokAnalyzeWeight, 0);
   assert.equal('reactWithVideoWeight' in trace.config.weights, false);
@@ -156,12 +156,13 @@ async function exportTrace(name) {
     Number.isFinite(candidate.phoenixScores.homeProfileVisitSecs)));
   assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.homeVideoContinuationSecs > 0));
   assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.homeProfileVisitSecs > 0));
+  assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.completionScore > 0));
   assert.equal(trace.config.weights.videoOpenWeight, 0);
   const phoenixStep = trace.result.steps.find((step) => step.id === 'phoenix');
   if (phoenixStep) {
-    assert.equal(phoenixStep.details.summary.outputHeadCount, 29);
-    assert.equal(phoenixStep.details.summary.outputContractHeadCount, 29);
-    assert.equal(phoenixStep.details.summary.phoenixAggregationType, 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION');
+    assert.equal(phoenixStep.details.summary.outputHeadCount, 30);
+    assert.equal(phoenixStep.details.summary.outputContractHeadCount, 30);
+    assert.equal(phoenixStep.details.summary.phoenixAggregationType, 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION_ALL_COVERED');
   }
   assert(trace.rawCandidates.every((candidate) => !('reactWithVideoScore' in candidate.phoenixScores)));
   assert.equal(trace.result.steps.some((step) => step.id === 'ranking'), false);
@@ -180,7 +181,7 @@ async function exportTrace(name) {
 function verifyTraceScores(trace, fallback = false) {
   const w = trace.config.weights;
   assert.equal(w.favoriteWeight, 0.708);
-  assert.equal(w.notInterestedWeight, -53.07);
+  assert.equal(w.notInterestedWeight, -55.72);
   assert.equal(w.clickDwellTimeWeight, 0.385);
   assert.equal(w.videoOpenWeight, 0);
   assert.equal(w.shareWeight, 2.118);
@@ -336,7 +337,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], '52d4598');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '134239e');
       assert.equal(configValues[label('Ads blender', '广告混排')], 'slot_spread');
       assert.equal(configValues[label('Brand-safety path', '品牌安全路径')], 'Legacy');
       assert.equal(configValues[label('Video carousel', '视频轮播')], label('Disabled', '关闭'));

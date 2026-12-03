@@ -2,7 +2,7 @@
 
 Interactive simulator for the public X recommendation pipeline.
 
-Pinned to [`xai-org/x-algorithm@52d4598`](https://github.com/xai-org/x-algorithm/tree/52d45989090e63992ba04e4f6cfccd73bf8cc05c) · [简体中文](README.zh-CN.md)
+Pinned to [`xai-org/x-algorithm@134239e`](https://github.com/xai-org/x-algorithm/tree/134239ebb5283c0bc824e76800ceb1e2a0a092ec) · [简体中文](README.zh-CN.md)
 
 ## Overview
 
@@ -23,7 +23,7 @@ Screenshots below come from the last full E2E run. More screenshots, the report,
 
 - Step through source, filter, scoring, ranking, and feed-blending stages.
 - Expand a ranked post to see up to three weighted contributions, each with an absolute share of at least 10%.
-- Inspect 29 Phoenix output heads, ranking weights, filters, visibility, brand safety, and VMRanker DPP.
+- Inspect 30 Phoenix output heads, ranking weights, filters, visibility, brand safety, and VMRanker DPP.
 - Switch the UI between English and Chinese.
 
 ## Requirements
@@ -48,7 +48,7 @@ Open `http://localhost:5173`.
 
 | Path | Page |
 | --- | --- |
-| `/` | Output Explorer: 29 Phoenix output heads on local fixtures |
+| `/` | Output Explorer: 30 Phoenix output heads on local fixtures |
 | `/simulator` | Ranking Simulator: pipeline walkthrough and final feed |
 | `/weights` | Weight Lab: compare fixture outputs and tune weights |
 | `/history` | Analysis history stored in the browser |
@@ -67,10 +67,10 @@ Open `http://localhost:5173`.
 - The default ad blender is `slot_spread`: it reserves spaced ad slots, fills each pair with the nearest compatible posts, and truncates the page.
 - Per-activity-state ad-load thinning and page-score ad-load tiers stay off because their parameter lists are empty. Even-spread ad load stays off because `rust_home_mixer_ads_user_load_even_spread` is `false`, and ads-only timelines stay off because `rust_home_mixer_enable_ads_only_timeline` is `false`.
 - Brand-safety verdicts use the legacy path because `rust_home_mixer_ads_bs_v2_exp_enabled` is `false`.
-- `post_video` and `grok_analyze` weights stay at `0.0`; `share_via_copy_link` uses its published weight `20`. The video carousel and its CTR model are off; the popular-video carousel source and its popular-only restriction stay off too.
+- `post_video`, `grok_analyze`, and `completion` weights stay at `0.0`; `share_via_copy_link` uses its published weight `20`. The video carousel and its CTR model are off; the popular-video carousel source and its popular-only restriction stay off too.
 - Value-model scoring uses `rust_home_mixer_value_model_mode = weighted`; the `multiplicative` path and its not-dwelled power terms are not modeled. Class-factor overrides stay unset because all four factors default to `-1`.
 - The teacher-score side effect is enabled by default; it reuses served posts' Phoenix scores and writes external caches, so the simulator records the checkpoint without executing it.
-- Home excursion heads (video continuation and profile visit) are returned with fusion weights `0.0`. VMRanker post-topic and recent-view inputs stay off because `rust_home_mixer_vm_ranker_send_post_topics` is `false`. DPP-history inputs stay off because `rust_home_mixer_vm_ranker_send_dpp_history` is `false`. Engagement-ineligible inputs stay off because `rust_home_mixer_vm_ranker_send_engagement_ineligible` is `false`. Phoenix-side VMRanker ranking stays off because `rust_home_mixer_enable_ranker_vm_rank` is `false`.
+- Home excursion heads (video continuation and profile visit) are returned with fusion weights `0.0`. VMRanker post-topic and recent-view inputs stay off because `rust_home_mixer_vm_ranker_send_post_topics` is `false`. DPP-history inputs stay off because `rust_home_mixer_vm_ranker_send_dpp_history` is `false`. Engagement-ineligible and negative-sentiment labels are sent for the top candidates because `rust_home_mixer_vm_ranker_send_engagement_ineligible` is `true`. Phoenix-side VMRanker ranking stays off because `rust_home_mixer_enable_ranker_vm_rank` is `false`.
 - The public repository omits `xai_post_text`, so local multilingual tokenization may differ from production.
 
 ## Development and Testing

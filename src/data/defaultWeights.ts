@@ -26,6 +26,7 @@ export type AdjustableWeightKey =
   | 'clickDwellTimeWeight'
   | 'postVideoWeight'
   | 'grokAnalyzeWeight'
+  | 'completionWeight'
   | 'notInterestedWeight'
   | 'blockAuthorWeight'
   | 'muteAuthorWeight'
@@ -163,6 +164,11 @@ export const WEIGHT_METADATA: Record<AdjustableWeightKey, WeightMetadata> = {
   grokAnalyzeWeight: {
     name: 'Grok Analyze', nameZh: 'Grok 分析',
     description: 'Weight × predicted Grok-analyze click probability', descriptionZh: '权重 × 预测点击 Grok 分析概率',
+    min: 0, max: 5, step: 0.01, type: 'positive',
+  },
+  completionWeight: {
+    name: 'Video Completion', nameZh: '视频完播',
+    description: 'Weight × predicted completion, videos over 30 s', descriptionZh: '权重 × 预测完播概率，仅限超过 30 秒的视频',
     min: 0, max: 5, step: 0.01, type: 'positive',
   },
   notInterestedWeight: {

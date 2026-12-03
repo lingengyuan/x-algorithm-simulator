@@ -67,8 +67,12 @@ export async function runDomRecoveryChecks(page, baseUrl = 'http://127.0.0.1:417
     for (const lang of ['en', 'zh']) {
       await goto('/simulator');
       const targetLocale = lang === 'zh' ? 'zh-CN' : 'en-US';
-      const currentLocale = await page.evaluate(() => document.documentElement.lang);
-      if (currentLocale !== targetLocale) await clickButton(lang === 'zh' ? '切换到中文' : 'Switch to English');
+      // The switch label reflects React state; the html lang attribute can lag it.
+      const switchLabel = lang === 'zh' ? '切换到中文' : 'Switch to English';
+      if (await page.evaluate((name) => Boolean(document.querySelector(`button[aria-label="${name}"]`)), switchLabel)) {
+        await clickButton(switchLabel);
+      }
+      await page.waitForFunction((name) => !document.querySelector(`button[aria-label="${name}"]`), switchLabel);
       await page.waitForFunction((locale) => document.documentElement.lang === locale, targetLocale);
       assert.equal(await page.evaluate(() => document.documentElement.translate), false);
       const protectedText = await translateText(page, '#root');

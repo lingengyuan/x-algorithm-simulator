@@ -93,6 +93,7 @@ const CANDIDATE_HYDRATORS = [
   'GizmoduckCandidateHydrator',
   'LanguageCodeHydrator',
   'EngagementCountsHydrator',
+  'AuthorEngagementCountsHydrator',
   'SemanticIdHydrator',
   'PostEngagersHydrator',
   'NewUserSoftNsfwLabelHydrator',
