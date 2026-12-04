@@ -341,6 +341,7 @@ export interface FilterContext {
   impressedTweetIds: string[];
   topicIds: string[];
   excludedTopicIds: string[];
+  understoodLanguages: string[];
   isBulkTopicRequest: boolean;
   excludeVideos: boolean;
   userAccountAgeSeconds: number;

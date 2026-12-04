@@ -19,6 +19,12 @@ export function verifyBudgetTrace(budgetTrace, check) {
   assert(historyItems.some((item) => item.tweetId === interleavedIds[99] && item.sourceTweetId === interleavedIds[100]), 'Limit must split a tweet/source pair');
   assert(!budgetTrace.context.servedTweetIds.includes(interleavedIds[100]));
   check('served-history-order-and-limit', 'Tweet/source pairs retain their order and are truncated after 100 IDs.');
+  assert.deepEqual(budgetTrace.context.understoodLanguages, ['en']);
+  assert(budgetTrace.result.finalCandidates.some((candidate) => candidate.coldStartBoosted));
+  assert(budgetTrace.result.finalCandidates
+    .filter((candidate) => candidate.coldStartBoosted)
+    .every((candidate) => candidate.languageCode !== 'es'));
+  check('cold-start-language', 'Cold-start boosts only candidates the viewer can read.');
   const brandHydrator = budgetTrace.result.steps.find((step) => step.name === 'AdsBrandSafetyVfHydrator');
   assert(brandHydrator && !brandHydrator.description.includes('disabled'));
   const legacyHighRisk = budgetTrace.result.finalCandidates.filter((candidate) =>

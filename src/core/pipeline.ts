@@ -69,6 +69,7 @@ const QUERY_HYDRATOR_NAMES = [
   'SubscribedUserIdsQueryHydrator',
   'CachedPostsQueryHydrator',
   'MutualFollowQueryHydrator',
+  'UnderstoodLanguagesQueryHydrator',
   'UserDemographicsQueryHydrator',
   'FollowedGrokTopicsQueryHydrator',
   'FollowedStarterPacksQueryHydrator',
@@ -111,6 +112,8 @@ const POST_SELECTION_HYDRATORS = [
   'VideoMediaHydrator',
   'VideoEmbeddingHydrator',
   'AncestorVideoHydrator',
+  'ImmersiveAuthorEngagementCountsHydrator',
+  'ImmersivePostEngagementCountsHydrator',
 ] as const;
 
 const SCORED_POSTS_SIDE_EFFECTS = [
@@ -426,6 +429,9 @@ function postSelectionHydratorEnabled(
       return VIDEO_CAROUSEL_DEFAULTS.enabled;
     case 'AncestorVideoHydrator':
       return context.excludeVideos;
+    case 'ImmersiveAuthorEngagementCountsHydrator':
+    case 'ImmersivePostEngagementCountsHydrator':
+      return HYDRATOR_DEFAULTS.immersiveEngagementCounts;
     default:
       return true;
   }

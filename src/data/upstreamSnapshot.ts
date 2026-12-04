@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '134239ebb5283c0bc824e76800ceb1e2a0a092ec',
-  shortCommit: '134239e',
-  releasedAt: '2026-12-02',
-  paramsSyncedAt: '2026-12-01T16:00:28Z',
+  commit: 'f8902ae4badffed982cf2fabc7fbbf27123c8a96',
+  shortCommit: 'f8902ae',
+  releasedAt: '2026-12-03',
+  paramsSyncedAt: '2026-12-02T16:00:30Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -118,6 +118,8 @@ export const HYDRATOR_DEFAULTS = {
   engagementCounts: true,
   authorEngagementCounts: true,
   extendedPostEngagementCounts: true,
+  // Immersive author/post counts hydrate only when the feature switch is on.
+  immersiveEngagementCounts: false,
   // Explicit refresh keeps the cached-posts path only when this is set.
   skipCachedPostsOnExplicitRefresh: false,
   // Sends the account age to Phoenix only when on.
@@ -207,6 +209,11 @@ export const TEACHER_SCORE_DEFAULTS = {
     32, 33, 37, 38, 39, 59,
   ] as readonly number[],
   ttlSeconds: 10800,
+} as const;
+
+/** Phoenix request cache. Followed users are cached only when the size is non-zero. */
+export const PHOENIX_REQUEST_CACHE_DEFAULTS = {
+  followedUsersSize: 0,
 } as const;
 
 /** VMRanker class-factor overrides. Negative values leave the factor unset. */
@@ -314,7 +321,7 @@ export const UPSTREAM_DEFAULT_WEIGHTS: WeightConfig = {
   coldStartSlotMax: 16,
   coldStartFollowerCap: 50000,
   coldStartMaxPostAgeSecs: 7200,
-  lowImpressionsMaxPositionRatio: 0.85,
+  lowImpressionsMaxPositionRatio: 0.97,
 
   enableVMRanker: true,
   vmRankerTheta: 0.65,
@@ -341,6 +348,8 @@ export const RANKING_DEFAULTS = {
   rankerVmRank: false,
   rankerVmRankEta: 0,
   rankerVmRankPriorTau: 0.2,
+  // Only these Phoenix continuous outputs cross to VMRanker.
+  vmRankerContinuousIndices: [] as readonly number[],
   homeExcursionScores: true,
   videoCarousel: VIDEO_CAROUSEL_DEFAULTS.enabled,
   coldStartThompsonSampling: true,

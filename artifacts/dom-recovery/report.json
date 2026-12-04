@@ -1,6 +1,6 @@
 {
   "baseUrl": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-03T04:18:33.155Z",
+  "startedAt": "2026-12-04T03:03:20.955Z",
   "browser": "ego-browser",
   "mechanism": "Translator-style text-node replacement in the actual application",
   "checks": [
@@ -82,5 +82,5 @@
     "recovered.png"
   ],
   "status": "passed",
-  "completedAt": "2026-12-03T04:18:42.194Z"
+  "completedAt": "2026-12-04T03:03:29.513Z"
 }

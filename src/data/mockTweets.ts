@@ -388,6 +388,7 @@ export function getDefaultFilterContext(
     impressedTweetIds: candidates.slice(5, 7).map((candidate) => candidate.id),
     topicIds: scenario?.id === 'discovery' ? [TOPICS.ai] : [],
     excludedTopicIds: scenario?.id === 'for_you' ? [TOPICS.crypto] : [],
+    understoodLanguages: ['en'],
     isBulkTopicRequest: false,
     excludeVideos: scenario?.id === 'without_videos',
     userAccountAgeSeconds: scenario?.id === 'for_you' ? 5 * 86_400 : 180 * 86_400,

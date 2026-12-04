@@ -53,6 +53,43 @@ function gammaSample(shape: number, random: () => number): number {
   }
 }
 
+// Textless codes never identify a language, so they do not enable the viewer filter.
+const TEXTLESS_LANGUAGES = new Set([
+  'art', 'art-x-emoji', 'qam', 'qct', 'qht', 'qme', 'qst', 'und', 'zxx',
+]);
+
+// Tweet language codes that X maps to the language a viewer understands.
+const TWEET_LANGUAGE_ALIASES = new Map<string, string>([
+  ['ar-x-fm', 'ar'],
+  ['en-gb', 'en'],
+  ['en-ss', 'en'],
+  ['en-xx', 'en'],
+  ['eo', 'en'],
+  ['fil', 'tl'],
+  ['ga', 'en'],
+  ['gl', 'sp'],
+  ['he', 'iw'],
+  ['hr', 'en'],
+  ['id', 'in'],
+  ['msa', 'ms'],
+  ['sq', 'en'],
+  ['xx-lc', 'en'],
+  ['zh-cn', 'zh'],
+  ['zh-tw', 'zh'],
+]);
+
+function viewerLanguages(languages: string[]): Set<string> | undefined {
+  return languages.some((language) => !TEXTLESS_LANGUAGES.has(language))
+    ? new Set(languages)
+    : undefined;
+}
+
+function readableByViewer(understood: Set<string>, candidate: TweetCandidate): boolean {
+  if (candidate.languageCode === undefined) return true;
+  const lowercase = candidate.languageCode.toLowerCase();
+  return understood.has(TWEET_LANGUAGE_ALIASES.get(lowercase) ?? candidate.languageCode);
+}
+
 function applyAuthorColdStart(
   candidates: TweetCandidate[],
   weights: WeightConfig,
@@ -84,6 +121,7 @@ function applyAuthorColdStart(
     .sort((left, right) => right.score - left.score || left.index - right.index);
   const positionByIndex = new Map(nonzeroOrder.map(({ index }, position) => [index, position]));
   const maxPosition = Math.floor(weights.lowImpressionsMaxPositionRatio * nonzeroOrder.length);
+  const understood = viewerLanguages(context.understoodLanguages);
 
   const eligible = candidates
     .map((candidate, index) => ({ candidate, index, score: scores[index] }))
@@ -96,7 +134,8 @@ function applyAuthorColdStart(
       candidate.viewCountOnHome < weights.coldStartImpressionThreshold &&
       context.currentTime >= candidate.createdAt &&
       context.currentTime - candidate.createdAt <= weights.coldStartMaxPostAgeSecs * 1000 &&
-      (positionByIndex.get(index) ?? Number.MAX_SAFE_INTEGER) < maxPosition
+      (positionByIndex.get(index) ?? Number.MAX_SAFE_INTEGER) < maxPosition &&
+      (understood === undefined || readableByViewer(understood, candidate))
     )
     .sort((left, right) => right.score - left.score || right.index - left.index);
 

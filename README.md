@@ -2,7 +2,7 @@
 
 Interactive simulator for the public X recommendation pipeline.
 
-Pinned to [`xai-org/x-algorithm@134239e`](https://github.com/xai-org/x-algorithm/tree/134239ebb5283c0bc824e76800ceb1e2a0a092ec) · [简体中文](README.zh-CN.md)
+Pinned to [`xai-org/x-algorithm@f8902ae`](https://github.com/xai-org/x-algorithm/tree/f8902ae4badffed982cf2fabc7fbbf27123c8a96) · [简体中文](README.zh-CN.md)
 
 ## Overview
 
@@ -70,6 +70,8 @@ Open `http://localhost:5173`.
 - `post_video`, `grok_analyze`, and `completion` weights stay at `0.0`; `share_via_copy_link` uses its published weight `20`. The video carousel and its CTR model are off; the popular-video carousel source and its popular-only restriction stay off too.
 - Value-model scoring uses `rust_home_mixer_value_model_mode = weighted`; the `multiplicative` path and its not-dwelled power terms are not modeled. Class-factor overrides stay unset because all four factors default to `-1`.
 - The teacher-score side effect is enabled by default; it reuses served posts' Phoenix scores and writes external caches, so the simulator records the checkpoint without executing it.
+- Author cold-start boost considers only posts whose language the viewer understands; the fixture viewer understands `en`, and textless codes stay eligible. The gate is `rust_home_mixer_enable_viewer_cold_start_boost`.
+- Immersive author and post engagement counts stay off because `rust_home_mixer_enable_immersive_engagement_counts` is `false`. The Phoenix request cache stores followed users only when `rust_home_mixer_phoenix_request_cache_followed_users_size` is non-zero; the default is `0`. VMRanker continuous inputs stay empty because `rust_home_mixer_vm_ranker_continuous_indices` defaults to `[]`.
 - Home excursion heads (video continuation and profile visit) are returned with fusion weights `0.0`. VMRanker post-topic and recent-view inputs stay off because `rust_home_mixer_vm_ranker_send_post_topics` is `false`. DPP-history inputs stay off because `rust_home_mixer_vm_ranker_send_dpp_history` is `false`. Engagement-ineligible and negative-sentiment labels are sent for the top candidates because `rust_home_mixer_vm_ranker_send_engagement_ineligible` is `true`. Phoenix-side VMRanker ranking stays off because `rust_home_mixer_enable_ranker_vm_rank` is `false`.
 - The public repository omits `xai_post_text`, so local multilingual tokenization may differ from production.
 

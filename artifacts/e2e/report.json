@@ -1,9 +1,9 @@
 {
-  "runId": "1796271080191",
+  "runId": "1796352955198",
   "status": "passed",
-  "upstream": "134239ebb5283c0bc824e76800ceb1e2a0a092ec",
+  "upstream": "f8902ae4badffed982cf2fabc7fbbf27123c8a96",
   "browser": "ego-browser",
-  "startedAt": "2026-12-03T04:11:20.343Z",
+  "startedAt": "2026-12-04T02:55:55.370Z",
   "checks": [
     {
       "name": "deep-links-en",
@@ -12,42 +12,42 @@
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": true
         }
@@ -80,42 +80,42 @@
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-B0PLxtAH.js"
+            "/assets/index-DEixhcFq.js"
           ],
           "reloaded": true
         }
@@ -316,13 +316,18 @@
       "status": "passed",
       "detail": {
         "rawCandidates": 3500,
-        "steps": 99
+        "steps": 102
       }
     },
     {
       "name": "served-history-order-and-limit",
       "status": "passed",
       "detail": "Tweet/source pairs retain their order and are truncated after 100 IDs."
+    },
+    {
+      "name": "cold-start-language",
+      "status": "passed",
+      "detail": "Cold-start boosts only candidates the viewer can read."
     },
     {
       "name": "legacy-nsfw-author-override",
@@ -466,100 +471,100 @@
   "traces": [
     {
       "file": "for-you-en.json.gz",
-      "sha256": "0836b302ecf9bda87c587df9b6f409efea665295f2dffccc160efeed63c6ca07",
-      "bytes": 1213180,
-      "rawBytes": 3049619,
-      "rawSha256": "446a128e65c2716698b78ef5855636de7219fd1a94b78aa5bfa47f704b29e063",
+      "sha256": "72a131004cca680c2cb3d5e9dc781a0450b50a390b78f0b1be4593560f183984",
+      "bytes": 1213298,
+      "rawBytes": 3050689,
+      "rawSha256": "857758f0dfd46c2671822b37c7a526b9c11447a2dd9c9bfa050666a3f55512b9",
       "timingsMs": {
-        "click": 176,
-        "downloadEvent": 118,
-        "saveAs": 388
+        "click": 145,
+        "downloadEvent": 87,
+        "saveAs": 370
       }
     },
     {
       "file": "for-you-zh.json.gz",
-      "sha256": "4d47e78b97615d10a2f9effb4ab77366eca5f758dd1618bf92fe3e16580871bc",
-      "bytes": 1213154,
-      "rawBytes": 3049619,
-      "rawSha256": "38a8701c158f2b813783c88a77b657f270b675372bdcebf41116930cca73d41e",
+      "sha256": "28651012a744be00a8b6eac29ebe0837e8ac8778fd35ae824dde9eb51dc90814",
+      "bytes": 1213272,
+      "rawBytes": 3050689,
+      "rawSha256": "0740ec0c37fe00888e3cc62a6b056b6557ba9c03dce675481875efaeb302df8a",
       "timingsMs": {
-        "click": 112,
-        "downloadEvent": 108,
-        "saveAs": 511
+        "click": 160,
+        "downloadEvent": 107,
+        "saveAs": 199
       }
     },
     {
       "file": "fallback-zh.json.gz",
-      "sha256": "ad5c10ac2d6a8bd0982c17626698ffd894f78e28b4501a1f1994a7afbb5dfe64",
-      "bytes": 1211035,
-      "rawBytes": 3041178,
-      "rawSha256": "44c10e686bfe7e9ad60ef418f0997e232e276436a79ab9947c7ebb27f15d2fa6",
+      "sha256": "1c44fcd116a7ff9d9660f841f412234efb8c5c83455890f0cf5bc870724c54e2",
+      "bytes": 1211178,
+      "rawBytes": 3042248,
+      "rawSha256": "607917516bc24f522d47e649d7bcda1116129f70b2e8c966328759baaa18ae26",
       "timingsMs": {
-        "click": 97,
-        "downloadEvent": 94,
-        "saveAs": 455
+        "click": 139,
+        "downloadEvent": 88,
+        "saveAs": 191
       }
     },
     {
       "file": "topic-zh.json.gz",
-      "sha256": "03e0df2e46c5edac55f833d0a925a7f1417dbc92593287e6f342e6ffd6d4e3d3",
-      "bytes": 931795,
-      "rawBytes": 2409936,
-      "rawSha256": "1ff3993ce901b738704daa9c9b196e14b6d17c142f212ef85b42f3f4769b83ec",
+      "sha256": "12cdd34a4f67245e3b86a1b5fc52d9aecbde9e314cf6e1f4575026a615bd20ce",
+      "bytes": 931891,
+      "rawBytes": 2411006,
+      "rawSha256": "288db401093037dca8c0a98d9fa93257b069d08b2f5807f3b91c3bdf01e0530a",
       "timingsMs": {
-        "click": 106,
-        "downloadEvent": 86,
-        "saveAs": 434
+        "click": 146,
+        "downloadEvent": 82,
+        "saveAs": 187
       }
     },
     {
       "file": "ranked-following.json.gz",
-      "sha256": "399f5e7397984decfd5cb0e1c465609a822ce2e4b1d0a9d6de24d64b4a4dc05e",
-      "bytes": 824678,
-      "rawBytes": 2081536,
-      "rawSha256": "06c2dd8e7cffdd6e875b74168e3795fb864beab23024a8bcd74776344f768ed6",
+      "sha256": "1dd9a399948718734be9e7f890e7906fa6a3f937e391dfccc3edafedd04a62de",
+      "bytes": 824758,
+      "rawBytes": 2082606,
+      "rawSha256": "ff505941b05cacded3bf5137a9b08eaad04015717ea407a186093145c3250b02",
       "timingsMs": {
-        "click": 123,
-        "downloadEvent": 100,
-        "saveAs": 417
+        "click": 154,
+        "downloadEvent": 91,
+        "saveAs": 189
       }
     },
     {
       "file": "cached.json.gz",
-      "sha256": "15f55d44aef89f76f46874a352c2c85417447d59029168d19374a061efed9045",
-      "bytes": 6445018,
-      "rawBytes": 16164811,
-      "rawSha256": "b8db6da9febec60823ae727d2e813efaa5248a3dd591abc922eab0d67a26dcad",
+      "sha256": "7f53852d9df723a8c681be57299a7f7e066423b14d6133598ed06a966f4b099c",
+      "bytes": 6445092,
+      "rawBytes": 16165887,
+      "rawSha256": "0550de652c79f79971a40bcc79f9a45ada6d3b36d45c151fff4f42f6ff8586d1",
       "timingsMs": {
-        "click": 165,
-        "downloadEvent": 170,
-        "saveAs": 582
+        "click": 208,
+        "downloadEvent": 157,
+        "saveAs": 238
       }
     },
     {
       "file": "without-videos.json.gz",
-      "sha256": "cd39f91aec8b59c45e852bbe80449e2b0485dc9d4b8e893a9a055429d8173e5e",
-      "bytes": 1044244,
-      "rawBytes": 2617129,
-      "rawSha256": "e48f4beea9d2f4453e17e3fbf5fcc852d262620a64c908fc70a16ddfc8ffd142",
+      "sha256": "e8e8aa9aa0e81eca283307fd63668912625cd45fb7cd4c7dee83b0361c1c4d34",
+      "bytes": 1044346,
+      "rawBytes": 2618199,
+      "rawSha256": "aafb8902518702af810f347501146a812f0be55f54bd88c1471a6bb22fd9c172",
       "timingsMs": {
-        "click": 105,
-        "downloadEvent": 97,
-        "saveAs": 252
+        "click": 164,
+        "downloadEvent": 93,
+        "saveAs": 395
       }
     },
     {
       "file": "source-budget.json.gz",
-      "sha256": "df2aa8a4210133c8f2984e8ae0e785505fea93fddfcda0e82b53b302d361ebb7",
-      "bytes": 36479314,
-      "rawBytes": 93449895,
-      "rawSha256": "699532896a0c44246342cfbce60627d401b079a0e2697092a95ab5cf7630b67d",
+      "sha256": "15053b9812559a99ab3f6183b128918cf7719ddd23a665ae4bb00fa2e068f16b",
+      "bytes": 36480080,
+      "rawBytes": 93451236,
+      "rawSha256": "e3daea65532b82bb9b95a0e512ad6e8bf3dda330f9e2943ff4fe102ea528e2e4",
       "timingsMs": {
-        "click": 534,
-        "downloadEvent": 557,
-        "saveAs": 791
+        "click": 535,
+        "downloadEvent": 510,
+        "saveAs": 523
       }
     }
   ],
-  "completedAt": "2026-12-03T04:18:42.194Z"
+  "completedAt": "2026-12-04T03:03:29.515Z"
 }
