@@ -80,6 +80,7 @@ const QUERY_HYDRATOR_NAMES = [
   'ImpressionBloomFilterQueryHydrator',
   'IpQueryHydrator',
   'UserInferredGenderQueryHydrator',
+  'UserNsfwConsumptionQueryHydrator',
 ] as const;
 
 const CANDIDATE_HYDRATORS = [
@@ -97,7 +98,7 @@ const CANDIDATE_HYDRATORS = [
   'AuthorEngagementCountsHydrator',
   'SemanticIdHydrator',
   'PostEngagersHydrator',
-  'NewUserSoftNsfwLabelHydrator',
+  'SoftNsfwLabelHydrator',
   'InNetworkCandidateHydrator',
 ] as const;
 
@@ -333,6 +334,9 @@ function queryHydratorEnabled(
       return HYDRATOR_DEFAULTS.ipFeature && Boolean(context.ipAddress?.trim());
     case 'UserInferredGenderQueryHydrator':
       return HYDRATOR_DEFAULTS.inferredGender;
+    case 'UserNsfwConsumptionQueryHydrator':
+      return HYDRATOR_DEFAULTS.nonNsfwConsumerSoftNsfw &&
+        !context.inNetworkOnly && context.topicIds.length === 0;
     default:
       return true;
   }
@@ -344,7 +348,9 @@ function candidateHydratorEnabled(
 ): boolean {
   if (name === 'PhoenixReplyAncestorsHydrator') return HYDRATOR_DEFAULTS.phoenixReplyAncestors;
   if (name === 'PostEngagersHydrator') return HYDRATOR_DEFAULTS.postEngagers;
-  if (name === 'NewUserSoftNsfwLabelHydrator') return HYDRATOR_DEFAULTS.newUserSoftNsfw;
+  if (name === 'SoftNsfwLabelHydrator') {
+    return HYDRATOR_DEFAULTS.newUserSoftNsfw || HYDRATOR_DEFAULTS.nonNsfwConsumerSoftNsfw;
+  }
   if (name === 'FilteredTopicsHydrator') {
     return context.topicIds.length > 0 || context.excludedTopicIds.length > 0;
   }
@@ -518,7 +524,8 @@ function executePipeline(
   for (const name of QUERY_HYDRATOR_NAMES) {
     const enabled = queryHydratorEnabled(name, context);
     const disabledByDefault = name === 'MutualFollowQueryHydrator' ||
-      name === 'RecentViewsQueryHydrator';
+      name === 'RecentViewsQueryHydrator' ||
+      name === 'UserNsfwConsumptionQueryHydrator';
     const disabledDescription = disabledByDefault
       ? `${name} (disabled by published default)`
       : `${name} (disabled for this request)`;

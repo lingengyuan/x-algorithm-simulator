@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: 'f8902ae4badffed982cf2fabc7fbbf27123c8a96',
-  shortCommit: 'f8902ae',
-  releasedAt: '2026-12-03',
-  paramsSyncedAt: '2026-12-02T16:00:30Z',
+  commit: 'e7afa63da5c74739873b29ba8eda293a731f5d78',
+  shortCommit: 'e7afa63',
+  releasedAt: '2026-12-04',
+  paramsSyncedAt: '2026-12-03T16:00:37Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -82,6 +82,8 @@ export const VM_RANKER_DPP_DEFAULTS = {
 export const VM_RANKER_ENGAGEMENT_DEFAULTS = {
   sendEngagementIneligible: true,
   maxCandidates: 200,
+  // Flagged candidates lose reply/share/click heads before ranker scoring.
+  excludeIneligibleHeads: true,
   // Ranker-side demotion and content-dedup payloads stay off.
   negativityDemotion: false,
   sendContentDedupInputs: false,
@@ -113,6 +115,8 @@ export const HYDRATOR_DEFAULTS = {
   postEngagers: false,
   phoenixReplyAncestors: false,
   newUserSoftNsfw: false,
+  // SoftNsfwLabelHydrator also serves this filter when it is on.
+  nonNsfwConsumerSoftNsfw: false,
   bidirectionalFollow: true,
   allAuthorFollow: true,
   engagementCounts: true,
@@ -139,6 +143,7 @@ export const FILTER_DEFAULTS = {
   zeroFavCodivert: false,
   favHoldout: false,
   newUserSoftNsfw: false,
+  nonNsfwConsumerSoftNsfw: false,
   newUserMinEngagement: {
     enabled: false,
     // Explicit conditions replace the legacy metric/mode/threshold below when non-empty.
@@ -211,9 +216,11 @@ export const TEACHER_SCORE_DEFAULTS = {
   ttlSeconds: 10800,
 } as const;
 
-/** Phoenix request cache. Followed users are cached only when the size is non-zero. */
-export const PHOENIX_REQUEST_CACHE_DEFAULTS = {
-  followedUsersSize: 0,
+/** Followed-user payloads. Every size is zero, so no request carries them. */
+export const PHOENIX_FOLLOWED_USERS_DEFAULTS = {
+  requestCacheSize: 0,
+  rankerSize: 0,
+  shadowClusterSizes: [] as readonly string[],
 } as const;
 
 /** VMRanker class-factor overrides. Negative values leave the factor unset. */
