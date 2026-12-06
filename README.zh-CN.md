@@ -2,7 +2,7 @@
 
 用于理解 X 公开推荐流程的交互式模拟器。
 
-固定在 [`xai-org/x-algorithm@e7afa63`](https://github.com/xai-org/x-algorithm/tree/e7afa63da5c74739873b29ba8eda293a731f5d78) · [English](README.md)
+固定在 [`xai-org/x-algorithm@e19d150`](https://github.com/xai-org/x-algorithm/tree/e19d150d054046b0df526ebd21ac50d818167626) · [English](README.md)
 
 ## 项目说明
 
@@ -68,12 +68,14 @@ npm run dev
 - 按用户活跃度分层的广告负载抽稀和按页面分数分层的广告负载默认关闭：对应参数列表为空。均匀分布的广告负载默认关闭，因为 `rust_home_mixer_ads_user_load_even_spread` 为 `false`；纯广告信息流默认关闭，因为 `rust_home_mixer_enable_ads_only_timeline` 为 `false`。
 - 固定版本中 `rust_home_mixer_ads_bs_v2_exp_enabled` 为 `false`，品牌安全判定使用 legacy 路径。
 - 非 NSFW 消费者的软 NSFW 过滤默认关闭，因为 `rust_home_mixer_enable_non_nsfw_consumer_soft_nsfw_filter` 为 `false`。改名后的 `SoftNsfwLabelHydrator` 同时服务两个软 NSFW 过滤器。
-- `post_video`、`grok_analyze` 和 `completion` 权重保持 `0.0`；`share_via_copy_link` 使用公开权重 `20`。视频轮播及其 CTR 模型关闭，热门视频轮播来源和它的 popular-only 限制也默认关闭。
+- 同作者广告过滤默认关闭，因为 `rust_home_mixer_enable_organic_same_author_ad_filter` 为 `false`。
+- `post_video` 和 `grok_analyze` 权重保持 `0.0`；`share_via_copy_link` 使用公开权重 `20`。`completion` 权重也为 `0.0`，现在乘到视频续看项，不再单独相加。视频轮播及其 CTR 模型关闭，热门视频轮播来源和它的 popular-only 限制也默认关闭。轮播回退不生效，因为忽略计数为 `0`。
 - 价值模型使用 `rust_home_mixer_value_model_mode = weighted`；未模拟 `multiplicative` 路径及其 not-dwelled 幂次项。四个类别因子默认均为 `-1`，因此不启用覆盖。
 - 教师评分副作用默认启用；它复用已服务帖子的 Phoenix 分数并写入外部缓存，模拟器只记录检查点，不执行。
 - 作者冷启动只提升查看者理解语言可读的帖子；本地查看者语言固定为 `en`，无文本语言码不受限制。开关为 `rust_home_mixer_enable_viewer_cold_start_boost`。
-- 沉浸式作者和帖子互动计数默认关闭，因为 `rust_home_mixer_enable_immersive_engagement_counts` 为 `false`。请求缓存、排名器请求和影子流量请求只在对应尺寸非零时携带跟随用户；这些尺寸默认均为 `0` 或空列表。VMRanker 连续值输入默认为空，因为 `rust_home_mixer_vm_ranker_continuous_indices` 默认为 `[]`。
-- 首页扩展行为头（视频续看和主页访问）会返回，融合权重保持 `0.0`。VMRanker 的帖子话题和最近浏览输入默认关闭，因为 `rust_home_mixer_vm_ranker_send_post_topics` 为 `false`。DPP 历史输入默认关闭，因为 `rust_home_mixer_vm_ranker_send_dpp_history` 为 `false`。默认向排名器发送不可参与互动和负面情绪标签，因为 `rust_home_mixer_vm_ranker_send_engagement_ineligible` 为 `true`。VMRanker 默认剔除实验载荷标记为不可参与互动的回复、分享和点击头，因为 `rust_home_mixer_vm_ranker_exclude_ineligible_engagement_heads` 为 `true`；本地测试数据不含实验载荷，因此不会剔除评分头。Phoenix 侧的 VMRanker 排序默认关闭，因为 `rust_home_mixer_enable_ranker_vm_rank` 为 `false`。
+- 沉浸式作者和帖子互动计数默认开启，因为 `rust_home_mixer_enable_immersive_engagement_counts` 为 `true`；它们为视频候选和缓存请求条目补全计数。模拟器展示两个水合器，但不写缓存。请求缓存和排名器请求的跟随用户尺寸保持 `0`；影子流量为 `Experiment7Fou` 设置 `768`。VMRanker 连续值输入默认为空，因为 `rust_home_mixer_vm_ranker_continuous_indices` 默认为 `[]`。
+- `vm-ranker/params.rs` 默认开启价值模型计算和用户去偏，视频续看与主页访问权重分别为 `0.005` 和 `0.01`，DPP 窗口半距为 `2.5`，SID lambda 为 `0.5`。窗口本身仍关闭，因为 `rust_home_mixer_vm_ranker_dpp_window` 为 `0`。默认请求发送缓存的加权分且不请求头部明细，因此 VMRanker 仍复用 Home Mixer 加权分，不重算头部，也不执行去偏。
+- Home Mixer 对首页扩展行为头的融合权重保持 `0.0`；VMRanker 服务的权重不作用于缓存分路径。VMRanker 的帖子话题和最近浏览输入默认关闭，因为 `rust_home_mixer_vm_ranker_send_post_topics` 为 `false`。DPP 历史输入默认关闭，因为 `rust_home_mixer_vm_ranker_send_dpp_history` 为 `false`。默认向排名器发送不可参与互动和负面情绪标签，因为 `rust_home_mixer_vm_ranker_send_engagement_ineligible` 为 `true`。VMRanker 默认剔除实验载荷标记为不可参与互动的回复、分享和点击头，因为 `rust_home_mixer_vm_ranker_exclude_ineligible_engagement_heads` 为 `true`；本地测试数据不含实验载荷，因此不会剔除评分头。Phoenix 侧的 VMRanker 排序默认关闭，因为 `rust_home_mixer_enable_ranker_vm_rank` 为 `false`。
 - 公开仓库不含 `xai_post_text`，本地多语言分词可能与生产环境不一致。
 
 ## 开发与测试

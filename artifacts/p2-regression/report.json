@@ -2,7 +2,7 @@
   "status": "passed",
   "browser": "ego-browser",
   "baseUrl": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-05T02:48:57.357Z",
+  "startedAt": "2026-12-06T02:27:19.404Z",
   "checks": [
     {
       "name": "deep-links-en",
@@ -11,42 +11,42 @@
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": true
         }
@@ -79,42 +79,42 @@
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-BvaVs-W5.js"
+            "/assets/index-DD2Wgfyl.js"
           ],
           "reloaded": true
         }
@@ -153,5 +153,5 @@
     "same-preset-reload-zh.png",
     "inactive-topic-factor-zh.png"
   ],
-  "completedAt": "2026-12-05T02:49:03.380Z"
+  "completedAt": "2026-12-06T02:27:25.465Z"
 }

@@ -197,6 +197,10 @@ export function computeWeightedScore(
     (candidate.quotedVideoDurationMs ?? 0) > weights.minVideoDurationMs;
   const completionEligible =
     (candidate.videoDurationMs ?? 0) > weights.completionMinVideoDurationMs;
+  // Completion multiplies the video-continuation term, clamped to a probability.
+  const completion = completionEligible && Number.isFinite(scores.completionScore)
+    ? Math.min(Math.max(scores.completionScore ?? 0, 0), 1)
+    : 0;
   const postUnexploredActive = !weights.postUnexploredInNetworkOnly || candidate.inNetwork;
 
   const terms: Array<[string, number]> = [
@@ -218,9 +222,10 @@ export function computeWeightedScore(
     ['quoted_vqv', apply(scores.quotedVqvScore, quotedVqvEligible ? weights.quotedVqvWeight : 0)],
     ['dwell_time', apply(scores.dwellTime, weights.dwellTimeWeight)],
     ['click_dwell_time', apply(scores.clickDwellTime, weights.clickDwellTimeWeight)],
-    // Home excursion terms exist upstream with weight 0.0, so they never change the score.
+    // Home excursion terms are fixed at weight 0.0 in Home Mixer; completion boosts continuation.
     ['video_continuation',
-      apply((scores.videoOpenScore ?? 0) * (scores.homeVideoContinuationSecs ?? 0), VALUE_MODEL_FIXED_WEIGHTS.videoContinuation)],
+      apply((scores.videoOpenScore ?? 0) * (scores.homeVideoContinuationSecs ?? 0), VALUE_MODEL_FIXED_WEIGHTS.videoContinuation) *
+        (1 + weights.completionWeight * completion)],
     ['profile_visit_secs',
       apply((scores.profileClickScore ?? 0) * (scores.homeProfileVisitSecs ?? 0), VALUE_MODEL_FIXED_WEIGHTS.profileVisitSecs)],
     ['follow_author', apply(scores.followAuthorScore, weights.followAuthorWeight)],
@@ -232,7 +237,6 @@ export function computeWeightedScore(
     ['post_unexplored', apply(scores.postUnexploredScore, postUnexploredActive ? weights.postUnexploredWeight : 0)],
     ['post_video', apply(scores.postVideoScore, weights.postVideoWeight)],
     ['grok_analyze', apply(scores.grokAnalyzeScore, weights.grokAnalyzeWeight)],
-    ['completion', apply(scores.completionScore, completionEligible ? weights.completionWeight : 0)],
   ];
 
   let positive = 0;
@@ -261,8 +265,7 @@ export function computeWeightedScore(
     weights.quotedClickWeight +
     weights.quotedVqvWeight +
     weights.followAuthorWeight +
-    weights.postUnexploredWeight + weights.postVideoWeight + weights.grokAnalyzeWeight +
-    weights.completionWeight;
+    weights.postUnexploredWeight + weights.postVideoWeight + weights.grokAnalyzeWeight;
   const configuredNegativeWeightSum = -(
     weights.notInterestedWeight +
     weights.blockAuthorWeight +

@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: 'e7afa63da5c74739873b29ba8eda293a731f5d78',
-  shortCommit: 'e7afa63',
-  releasedAt: '2026-12-04',
-  paramsSyncedAt: '2026-12-03T16:00:37Z',
+  commit: 'e19d150d054046b0df526ebd21ac50d818167626',
+  shortCommit: 'e19d150',
+  releasedAt: '2026-12-05',
+  paramsSyncedAt: '2026-12-04T16:00:31Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -67,15 +67,28 @@ export const POST_TOPICS_DEFAULTS = {
 /**
  * VMRanker DPP history and ordering at the pinned commit.
  * For You history sending is off; the 50-item cap applies only when enabled.
- * Ordering switches stay off: no sliding window, no greedy order, no SID term.
+ * The sliding window stays off because its size is 0; half distance and SID
+ * lambda apply only after a non-zero window is configured.
  */
 export const VM_RANKER_DPP_DEFAULTS = {
   sendDppHistory: false,
   historyMaxItems: 50,
   greedyOrder: false,
   window: 0,
-  windowHalfDistance: 0,
-  windowSidLambda: 0,
+  windowHalfDistance: 2.5,
+  windowSidLambda: 0.5,
+} as const;
+
+/**
+ * vm-ranker/params.rs defaults. Cached weighted scores skip head recomputation
+ * and user debiasing unless the request asks for top heads.
+ */
+export const VM_RANKER_SERVICE_DEFAULTS = {
+  computeValueModel: true,
+  userDebias: true,
+  videoContinuationWeight: 0.005,
+  profileVisitSecsWeight: 0.01,
+  postUnexploredIncludeOutOfNetwork: true,
 } as const;
 
 /** VMRanker safety labels added in the 2026-11-19 sync; negative sentiment joined in the 2026-12-02 sync. */
@@ -122,8 +135,8 @@ export const HYDRATOR_DEFAULTS = {
   engagementCounts: true,
   authorEngagementCounts: true,
   extendedPostEngagementCounts: true,
-  // Immersive author/post counts hydrate only when the feature switch is on.
-  immersiveEngagementCounts: false,
+  // Immersive author/post counts hydrate for video candidates; the switch is on.
+  immersiveEngagementCounts: true,
   // Explicit refresh keeps the cached-posts path only when this is set.
   skipCachedPostsOnExplicitRefresh: false,
   // Sends the account age to Phoenix only when on.
@@ -179,6 +192,8 @@ export const BLENDING_DEFAULTS = {
   enableJetfuelFrames: false,
   enableFeedSurvey: false,
   enableAdAdjacentServedFilter: false,
+  // Drops ads whose author also appears in the page's organic posts.
+  organicSameAuthorAdFilter: false,
 } as const;
 
 export const ADS_DEFAULTS = {
@@ -216,11 +231,11 @@ export const TEACHER_SCORE_DEFAULTS = {
   ttlSeconds: 10800,
 } as const;
 
-/** Followed-user payloads. Every size is zero, so no request carries them. */
+/** Followed-user payloads. Cache and ranker sizes stay zero; only shadow traffic is sized. */
 export const PHOENIX_FOLLOWED_USERS_DEFAULTS = {
   requestCacheSize: 0,
   rankerSize: 0,
-  shadowClusterSizes: [] as readonly string[],
+  shadowClusterSizes: ['Experiment7Fou:768'] as readonly string[],
 } as const;
 
 /** VMRanker class-factor overrides. Negative values leave the factor unset. */
@@ -255,6 +270,10 @@ export const VIDEO_CAROUSEL_DEFAULTS = {
   // "See less often" hides the carousel for this many hours after a tap.
   seeLessOften: false,
   seeLessOftenHideHours: 72,
+  // Backoff needs a non-zero ignored count; it stays inert while the count is 0.
+  backoffIgnoredCount: 0,
+  backoffMinutes: 240,
+  backoffViewsSinceMs: 0,
   // Carousel value model stays off; the weights apply only when switched on.
   valueModelWeight: 0,
   valueModelNotDwelledPowerExponent: -0.5,

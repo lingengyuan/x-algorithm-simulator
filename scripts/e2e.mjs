@@ -17,7 +17,7 @@ const downloads = await mkdtemp(resolve(tmpdir(), 'x-simulator-e2e-'));
 await mkdir(output, { recursive: true });
 const task = await taskSpace(options.has('space') ? Number(options.get('space')) : `X simulator E2E ${options.get('run') || Date.now()}`);
 const page = task.page('p1');
-const report = { runId: options.get('run'), status: 'running', upstream: 'e7afa63da5c74739873b29ba8eda293a731f5d78', browser: 'ego-browser', startedAt: new Date().toISOString(), checks: [], screenshots: [], traces: [] };
+const report = { runId: options.get('run'), status: 'running', upstream: 'e19d150d054046b0df526ebd21ac50d818167626', browser: 'ego-browser', startedAt: new Date().toISOString(), checks: [], screenshots: [], traces: [] };
 let language = 'en';
 const label = (en, zh) => language === 'en' ? en : zh;
 const check = (name, detail) => { report.checks.push({ name, status: 'passed', detail }); console.log(`PASS ${name}`); };
@@ -145,7 +145,7 @@ async function exportTrace(name) {
   const trace = JSON.parse(raw.toString('utf8'));
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-03T16:00:37Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-04T16:00:31Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   assert(trace.result.steps.some((step) => step.id === 'hydrator_soft_nsfw_label_'));
@@ -342,7 +342,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], 'e7afa63');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], 'e19d150');
       assert.equal(configValues[label('Ads blender', '广告混排')], 'slot_spread');
       assert.equal(configValues[label('Brand-safety path', '品牌安全路径')], 'Legacy');
       assert.equal(configValues[label('Video carousel', '视频轮播')], label('Disabled', '关闭'));
@@ -389,7 +389,7 @@ try {
       assert(recentViews && recentViews.description.includes('disabled'));
       for (const id of ['post_hydrator_immersive_author_engagement_counts_', 'post_hydrator_immersive_post_engagement_counts_']) {
         const hydrator = trace.result.steps.find((step) => step.id === id);
-        assert(hydrator && hydrator.description.includes('disabled by published default'));
+        assert(hydrator && !hydrator.description.includes('disabled'));
       }
       assert.equal(trace.result.steps.some((step) => step.id.includes('immersive_video_scorer')), false);
       const feed = trace.result.finalFeedItems;
