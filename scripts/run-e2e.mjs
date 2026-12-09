@@ -21,9 +21,11 @@ try {
   const domRecovery = process.argv.includes('--dom-recovery');
   const budgetOnly = process.argv.includes('--source-budget');
   const p2Only = process.argv.includes('--p2');
+  const fastOnly = process.argv.includes('--fast');
   const entry = pathToFileURL(resolve(root, p2Only ? 'scripts/e2e-p2.mjs' : domRecovery ? 'scripts/e2e-dom-recovery.mjs' : 'scripts/e2e.mjs'));
   if (domRecovery || p2Only) entry.searchParams.set('standalone', 'true');
   if (budgetOnly) entry.searchParams.set('source-budget', 'true');
+  if (fastOnly) entry.searchParams.set('fast', 'true');
   entry.searchParams.set('run', Date.now().toString());
   const space = process.argv.find((arg) => arg.startsWith('--space='));
   if (space) entry.searchParams.set('space', space.slice(8));

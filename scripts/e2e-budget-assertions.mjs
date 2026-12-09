@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 export function verifyBudgetTrace(budgetTrace, check) {
   assert.equal(budgetTrace.rawCandidates.length, 3500);
   assert(budgetTrace.rawCandidates.every((candidate) => candidate.id && candidate.phoenixScores));
+  assert(budgetTrace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert(Array.isArray(budgetTrace.context.servedHistory));
   assert(Array.isArray(budgetTrace.context.adFixtures));
   assert(Array.isArray(budgetTrace.config.enabledFilters) && budgetTrace.config.weights);
@@ -19,7 +20,7 @@ export function verifyBudgetTrace(budgetTrace, check) {
   assert(historyItems.some((item) => item.tweetId === interleavedIds[99] && item.sourceTweetId === interleavedIds[100]), 'Limit must split a tweet/source pair');
   assert(!budgetTrace.context.servedTweetIds.includes(interleavedIds[100]));
   check('served-history-order-and-limit', 'Tweet/source pairs retain their order and are truncated after 100 IDs.');
-  assert.deepEqual(budgetTrace.context.understoodLanguages, ['en']);
+  assert.deepEqual(budgetTrace.context.understoodLanguages, ['en', 'zh']);
   assert(budgetTrace.result.finalCandidates.some((candidate) => candidate.coldStartBoosted));
   assert(budgetTrace.result.finalCandidates
     .filter((candidate) => candidate.coldStartBoosted)

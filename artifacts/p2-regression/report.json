@@ -2,53 +2,81 @@
   "status": "passed",
   "browser": "ego-browser",
   "baseUrl": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-06T02:27:19.404Z",
+  "startedAt": "2026-12-09T03:22:02.608Z",
   "checks": [
     {
       "name": "deep-links-en",
       "status": "passed",
       "detail": [
         {
+          "path": "/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
           "path": "/simulator",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": true
+        },
+        {
+          "path": "/analyzer",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
+          "path": "/analyzer/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
+        },
+        {
+          "path": "/nonexistent-route-e2e",
+          "status": 404,
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ]
         }
       ]
     },
@@ -69,7 +97,8 @@
         "tabIndex": -1,
         "describedBy": "topic-oon-help",
         "help": "Only applies to topic requests. This standard feed preview does not use this parameter.",
-        "keyboardSkipsControl": true
+        "keyboardSkipsControl": true,
+        "activeTopicToggled": true
       }
     },
     {
@@ -77,46 +106,74 @@
       "status": "passed",
       "detail": [
         {
+          "path": "/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
           "path": "/simulator",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": true
+        },
+        {
+          "path": "/analyzer",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
+          "path": "/analyzer/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
+        },
+        {
+          "path": "/nonexistent-route-e2e",
+          "status": 404,
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ]
         }
       ]
     },
@@ -137,21 +194,24 @@
         "tabIndex": -1,
         "describedBy": "topic-oon-help",
         "help": "仅适用于话题请求。当前为普通推荐预览，此参数不参与排序。",
-        "keyboardSkipsControl": true
+        "keyboardSkipsControl": true,
+        "activeTopicToggled": true
       }
     }
   ],
   "screenshots": [
     "deep-link-simulator-en.png",
+    "deep-link-analyzer-en.png",
     "deep-link-weights-en.png",
     "deep-link-history-en.png",
     "same-preset-reload-en.png",
     "inactive-topic-factor-en.png",
     "deep-link-simulator-zh.png",
+    "deep-link-analyzer-zh.png",
     "deep-link-weights-zh.png",
     "deep-link-history-zh.png",
     "same-preset-reload-zh.png",
     "inactive-topic-factor-zh.png"
   ],
-  "completedAt": "2026-12-06T02:27:25.465Z"
+  "completedAt": "2026-12-09T03:22:18.066Z"
 }

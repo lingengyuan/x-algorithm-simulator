@@ -2,34 +2,36 @@
 
 Interactive simulator for the public X recommendation pipeline.
 
-Pinned to [`xai-org/x-algorithm@e19d150`](https://github.com/xai-org/x-algorithm/tree/e19d150d054046b0df526ebd21ac50d818167626) · [简体中文](README.zh-CN.md)
+Pinned to [`xai-org/x-algorithm@c0101e4`](https://github.com/xai-org/x-algorithm/tree/c0101e4d732a6dd950a7eddcb428405a01565365) · [简体中文](README.zh-CN.md)
 
 ## Overview
 
-The simulator visualizes the published primary default path on deterministic local fixtures. It cannot predict production reach or engagement.
-
-It covers the published source, filter, scoring, and ranking stages, plus fixture-only feed blending. It does not run model training or inference, remote retrieval and hydration services, production ad delivery, or notification filtering.
+The simulator runs the published primary Home Mixer path on deterministic local fixtures. It illustrates retrieval, filtering, scoring, reranking, and feed blending, and does not run model inference, remote services, or production ad delivery.
 
 ## Screenshots
 
-Screenshots below come from the last full E2E run. More screenshots, the report, and traces are in [`artifacts/e2e`](artifacts/e2e).
+Screenshots below come from the full E2E run. Additional screenshots, the report, and compressed traces live in [`artifacts/e2e`](artifacts/e2e).
 
 | Page | Before | Current |
 | --- | --- | --- |
-| Output Explorer | <img src="docs/screenshots/before-analyzer-en.jpg" alt="Output Explorer before" width="420"> | <img src="artifacts/e2e/analyzer-en.png" alt="Output Explorer current" width="420"> |
-| Ranking Simulator | <img src="docs/screenshots/before-simulator-en.jpg" alt="Ranking Simulator before" width="420"> | <img src="artifacts/e2e/for-you-en.png" alt="Ranking Simulator current" width="420"> |
+| Post Lab | <img src="docs/screenshots/before-analyzer-en.jpg" alt="Post Lab before" width="420"> | <img src="artifacts/e2e/analyzer-en.png" alt="Post Lab current" width="420"> |
+| For You Simulator | <img src="docs/screenshots/before-simulator-en.jpg" alt="For You Simulator before" width="420"> | <img src="artifacts/e2e/for-you-en.png" alt="For You Simulator current" width="420"> |
 
 ## Features
 
-- Step through source, filter, scoring, ranking, and feed-blending stages.
-- Expand a ranked post to see up to three weighted contributions, each with an absolute share of at least 10%.
-- Inspect 30 Phoenix output heads, ranking weights, filters, visibility, brand safety, and VMRanker DPP.
-- Switch the UI between English and Chinese.
+- **Interactive For You feed loop.** Trigger Like, Not Interested, Follow, Mute, and Block actions on timeline posts, advance across refresh rounds (`Next Refresh`), and reset the session cleanly.
+- **5-stage pipeline stepper.** Jump between Retrieval, Filtering, Scoring, Reranking, and Blending, replay steps with Play/Pause/Restart, or toggle `Show all Rust nodes` to inspect no-op stages.
+- **Viewer Persona editor.** Edit followed authors, muted and blocked users, English/CJK muted keywords, understood languages (`en`, `zh`), NSFW consumption mode, follower count, and video preferences.
+- **Post Diagnostic Inspector.** Inspect any post's retrieval sources, filter fate, visibility verdict, brand-safety rating, score breakdown, top contributing heads, and Phoenix predictions.
+- **Live filter toggles and Quick Compose.** Toggle individual filters on or off, expand dropped posts per filter, and inject custom posts directly into the candidate pool.
+- **Cross-page Post Lab and Weight Lab flow.** Draft or compare posts on `/analyzer` and inject them into the simulator (`Inject into For You Simulator`), or tune fusion weights on `/weights` and observe the active banner and score deltas across pages.
+- **Unified scoring engine.** `computeWeightedScore` drives Post Lab, Weight Lab, and the Ranking Simulator from the same Home Mixer fusion formula and 30 Phoenix output heads.
+- **Bilingual corpus and lean trace export.** Switch UI and fixture content between English and Chinese, and export compact pipeline JSON traces without 1024-dim embeddings or per-step candidate snapshots.
 
 ## Requirements
 
 - Node.js `^20.19.0 || >=22.12.0` and npm, as required by Vite 7.
-- ego lite and the `ego-browser` CLI for the end-to-end tests.
+- ego lite and the `ego-browser` CLI for end-to-end tests.
 
 No environment variables, credentials, or external services are required.
 
@@ -48,35 +50,28 @@ Open `http://localhost:5173`.
 
 | Path | Page |
 | --- | --- |
-| `/` | Output Explorer: 30 Phoenix output heads on local fixtures |
-| `/simulator` | Ranking Simulator: pipeline walkthrough and final feed |
-| `/weights` | Weight Lab: compare fixture outputs and tune weights |
-| `/history` | Analysis history stored in the browser |
+| `/` | For You Simulator (alias: `/simulator`): interactive timeline, 5-stage pipeline walkthrough, persona editor, and JSON trace export |
+| `/analyzer` | Post Lab: single-post and side-by-side comparison across 30 Phoenix heads with weighted score breakdown and simulator injection |
+| `/weights` | Weight Lab: tune Home Mixer weights, diversity, OON, and VMRanker parameters with live ranking deltas and presets |
+| `/history` | Analysis History: saved single, compare, and ranking runs in browser storage with reload into Post Lab or Simulator |
 
 ## Project Structure
 
 | File | Contents |
 | --- | --- |
-| [`src/data/upstreamSnapshot.ts`](src/data/upstreamSnapshot.ts) | Pinned commit and published defaults |
-| [`src/core/pipeline.ts`](src/core/pipeline.ts) | Source, filter, scoring, ranking, and feed-blending path |
+| [`src/data/upstreamSnapshot.ts`](src/data/upstreamSnapshot.ts) | Pinned commit and published Home Mixer / VMRanker defaults |
+| [`src/utils/scoring.ts`](src/utils/scoring.ts) | Unified `computeWeightedScore`, Phoenix head metadata, and synthetic output generator |
+| [`src/core/pipeline.ts`](src/core/pipeline.ts) | Source, hydrator, filter, scorer, and feed-blending pipeline |
 | [`src/core/feed.ts`](src/core/feed.ts) | `slot_spread` ad blending, brand safety, and feed modules |
-| [`scripts/e2e.mjs`](scripts/e2e.mjs) | End-to-end checks, screenshot capture, and trace export |
+| [`src/data/mockTweets.ts`](src/data/mockTweets.ts) | Bilingual (`en` / `zh`) fixture corpus, scenarios, and default viewer profile |
+| [`scripts/e2e.mjs`](scripts/e2e.mjs) | End-to-end browser verification, screenshot capture, and trace checks |
 
 ## Simulator Scope
 
-- The default ad blender is `slot_spread`: it reserves spaced ad slots, fills each pair with the nearest compatible posts, and truncates the page.
-- Per-activity-state ad-load thinning and page-score ad-load tiers stay off because their parameter lists are empty. Even-spread ad load stays off because `rust_home_mixer_ads_user_load_even_spread` is `false`, and ads-only timelines stay off because `rust_home_mixer_enable_ads_only_timeline` is `false`.
-- Brand-safety verdicts use the legacy path because `rust_home_mixer_ads_bs_v2_exp_enabled` is `false`.
-- The non-NSFW-consumer soft-NSFW filter stays off because `rust_home_mixer_enable_non_nsfw_consumer_soft_nsfw_filter` is `false`. The shared `SoftNsfwLabelHydrator` serves both soft-NSFW filters.
-- The organic same-author ad filter stays off because `rust_home_mixer_enable_organic_same_author_ad_filter` is `false`.
-- `post_video` and `grok_analyze` weights stay at `0.0`; `share_via_copy_link` uses its published weight `20`. `completion` also stays at `0.0` and multiplies the video-continuation term instead of adding a separate term. The video carousel and its CTR model are off; the popular-video carousel source and its popular-only restriction stay off too. Carousel backoff is inert because its ignored count is `0`.
-- Value-model scoring uses `rust_home_mixer_value_model_mode = weighted`; the `multiplicative` path and its not-dwelled power terms are not modeled. Class-factor overrides stay unset because all four factors default to `-1`.
-- The teacher-score side effect is enabled by default; it reuses served posts' Phoenix scores and writes external caches, so the simulator records the checkpoint without executing it.
-- Author cold-start boost considers only posts whose language the viewer understands; the fixture viewer understands `en`, and textless codes stay eligible. The gate is `rust_home_mixer_enable_viewer_cold_start_boost`.
-- Immersive author and post engagement counts are enabled because `rust_home_mixer_enable_immersive_engagement_counts` is `true`; they hydrate counts for video candidates and cached request entries. The simulator shows both hydrators but writes no cache. The request cache and ranker requests keep followed users at size `0`; shadow traffic sizes `Experiment7Fou` at `768`. VMRanker continuous inputs stay empty because `rust_home_mixer_vm_ranker_continuous_indices` defaults to `[]`.
-- `vm-ranker/params.rs` enables value-model computation and user debiasing, sets video-continuation and profile-visit weights to `0.005` and `0.01`, and configures DPP window half distance `2.5` and SID lambda `0.5`. The window stays off because `rust_home_mixer_vm_ranker_dpp_window` is `0`. Default requests send cached weighted scores and do not request top heads, so VMRanker still uses the Home Mixer weighted score and skips head recomputation and debiasing.
-- Home Mixer fusion weights for the home excursion heads stay `0.0`; the VMRanker service weights do not apply on the cached-score path. VMRanker post-topic and recent-view inputs stay off because `rust_home_mixer_vm_ranker_send_post_topics` is `false`. DPP-history inputs stay off because `rust_home_mixer_vm_ranker_send_dpp_history` is `false`. Engagement-ineligible and negative-sentiment labels are sent for the top candidates because `rust_home_mixer_vm_ranker_send_engagement_ineligible` is `true`. VMRanker drops reply, share, and click heads for candidates flagged ineligible in the experiment payload because `rust_home_mixer_vm_ranker_exclude_ineligible_engagement_heads` is `true`; local fixtures carry no experiment payload, so no head is dropped. Phoenix-side VMRanker ranking stays off because `rust_home_mixer_enable_ranker_vm_rank` is `false`.
-- The public repository omits `xai_post_text`, so local multilingual tokenization may differ from production.
+- **Retrieval and budget.** Deterministic local fixtures model Thunder, Popular Posts, Simclusters, Phoenix, Phoenix Topics, and Cached Posts (>= 500 cached posts), with `FairShareRankingFilter` enforcing the 2,800-post scoring budget.
+- **Filtering and visibility.** Includes age, muted-keyword, mute/block, already-seen / served-history (`100` IDs max, excluding video-carousel history), `NonNsfwConsumerSoftNsfwFilter`, `OrganicSameAuthorAdFilter`, and visibility rules.
+- **Scoring and VMRanker.** Computes weighted scores using published Home Mixer weights (`share_via_copy_link = 20`, `post_video = 0`, `grok_analyze = 0`, `completion = 0` by default), applies viewer-language-aware cold-start boost, author diversity decay, OON scaling, and VMRanker DPP (`theta = 0.65`, skipped on topic requests).
+- **Blending.** Uses `slot_spread` ad placement avoiding adjacent `medium_risk` / `high_risk` posts under legacy brand-safety verdicts, plus Who-to-Follow and Prompt modules.
 
 ## Development and Testing
 
@@ -86,19 +81,15 @@ Run ESLint, TypeScript, the production build, and the ego-browser E2E suite:
 npm run check
 ```
 
-The E2E runner starts a preview server on port `4173`. Results, screenshots, and compressed pipeline traces (`.json.gz`) go to `artifacts/e2e/`. Each trace records the input fixtures, the request context, and the weights.
+The E2E runner starts a preview server on port `4173` and writes reports, screenshots, and compressed pipeline traces (`.json.gz`) to `artifacts/e2e/`.
 
-Run the E2E suite alone with `npm run test:e2e`, or the DOM recovery scenario with `npm run test:dom-recovery`.
+- `npm run test:e2e`: run the full E2E suite.
+- `npm run test:fast` (or `npm run check:fast`): run the fast smoke subset.
+- `npm run test:dom-recovery`: run the page-translator DOM recovery suite.
 
 ## Maintenance
 
-Update the snapshot and implementation together, and pin upstream changes to a specific commit. Keep these behaviors when changing the pipeline:
-
-- The default path reuses Home Mixer weighted scores in VMRanker.
-- Topic requests skip DPP.
-- Remote retrieval, embeddings, and Thompson draws use repeatable local fixtures.
-
-Daily upstream checks run in the [`monitor-upstream`](.github/workflows/monitor-upstream.yml) workflow.
+Update [`src/data/upstreamSnapshot.ts`](src/data/upstreamSnapshot.ts) and the pipeline implementation together, pinned to a specific commit. Daily upstream checks run in [`monitor-upstream`](.github/workflows/monitor-upstream.yml).
 
 ## License
 

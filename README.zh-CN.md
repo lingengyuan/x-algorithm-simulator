@@ -1,30 +1,32 @@
 # X 算法模拟器
 
-用于理解 X 公开推荐流程的交互式模拟器。
+用于交互式理解 X 公开推荐流程的本地模拟器。
 
-固定在 [`xai-org/x-algorithm@e19d150`](https://github.com/xai-org/x-algorithm/tree/e19d150d054046b0df526ebd21ac50d818167626) · [English](README.md)
+固定在 [`xai-org/x-algorithm@c0101e4`](https://github.com/xai-org/x-algorithm/tree/c0101e4d732a6dd950a7eddcb428405a01565365) · [English](README.md)
 
 ## 项目说明
 
-项目在确定性本地测试数据上可视化公开的主默认路径，不能预测生产环境的真实曝光或互动。
-
-覆盖已公开的召回、过滤、评分和排序阶段，以及仅基于本地数据的混排。项目不运行模型训练与推理、远端召回与 hydration、生产广告投放和通知过滤。
+项目在确定性本地测试数据上运行公开的 Home Mixer 主默认路径，展示召回、过滤、评分、重排与混排阶段，不执行真实模型推理、远端服务或生产广告投放。
 
 ## 界面对比
 
-下表截图来自最近一次完整端到端测试。更多截图、报告和流程记录见 [`artifacts/e2e`](artifacts/e2e)。
+下表截图来自完整端到端测试。更多截图、报告和压缩流程记录见 [`artifacts/e2e`](artifacts/e2e)。
 
 | 页面 | 之前 | 当前 |
 | --- | --- | --- |
-| 输出探索 | <img src="docs/screenshots/before-analyzer-zh.jpg" alt="输出探索之前" width="420"> | <img src="artifacts/e2e/analyzer-zh.png" alt="输出探索当前" width="420"> |
-| 排序模拟 | <img src="docs/screenshots/before-simulator-zh.jpg" alt="排序模拟之前" width="420"> | <img src="artifacts/e2e/for-you-zh.png" alt="排序模拟当前" width="420"> |
+| 发帖测试 | <img src="docs/screenshots/before-analyzer-zh.jpg" alt="发帖测试之前" width="420"> | <img src="artifacts/e2e/analyzer-zh.png" alt="发帖测试当前" width="420"> |
+| 排序模拟器 | <img src="docs/screenshots/before-simulator-zh.jpg" alt="排序模拟器之前" width="420"> | <img src="artifacts/e2e/for-you-zh.png" alt="排序模拟器当前" width="420"> |
 
 ## 功能特性
 
-- 逐步查看召回、过滤、评分、排序和混排阶段。
-- 展开排序后的帖子，查看最多三项加权贡献，每项绝对值占比不低于 10%。
-- 查看 30 个 Phoenix 输出头，以及排序权重、过滤、可见性、品牌安全和 VMRanker DPP。
-- 切换中英文界面。
+- **交互式 For You 信息流闭环。** 对信息流帖子执行点赞、不感兴趣、关注、静音、屏蔽操作，点击「刷新下一刷」进入第 N 轮去重与重排，并支持一键重置会话。
+- **五阶段链路步进器。** 在召回、过滤、评分、重排、混排五个阶段间直接跳转，支持播放、暂停、重播与跳至结果，或开启「显示全部 Rust 节点」查看空操作节点。
+- **查看者画像编辑器。** 实时调整关注列表、静音/屏蔽账号、中英文静音关键词、理解语言（`en`、`zh`）、NSFW 消费偏好、粉丝数及视频过滤偏好。
+- **帖子诊断检查器。** 点击任意帖子即可查看召回来源、过滤去向、可见性判定、品牌安全等级、评分拆解、主要贡献输出头与 Phoenix 关键预测概率。
+- **实时过滤开关与快速发帖。** 支持逐项启用或关闭过滤器、展开被过滤帖子列表，并通过快速发帖栏向候选池注入自定义帖子。
+- **跨页面联动流程。** 在发帖测试页（`/analyzer`）生成或对比帖子后直接「投入排序模拟器试跑」，或在权重实验室（`/weights`）调参并同步查看跨页自定义权重横幅与排序变化。
+- **统一加权评分引擎。** 发帖测试、权重实验室与排序模拟器共用同一套 `computeWeightedScore` 计算逻辑和 30 个 Phoenix 输出头。
+- **双语语料与精简 JSON 导出。** 支持中英文界面与双语测试帖子切换，导出的流程追踪 JSON 自动剥离 1024 维向量与各步骤中间快照。
 
 ## 环境要求
 
@@ -48,35 +50,28 @@ npm run dev
 
 | 路径 | 页面 |
 | --- | --- |
-| `/` | 输出探索：在本地测试数据上查看 30 个 Phoenix 输出头 |
-| `/simulator` | 排序模拟：查看流水线各阶段和最终 feed |
-| `/weights` | 权重实验室：对比测试输出并调节权重 |
-| `/history` | 保存在浏览器中的分析历史 |
+| `/` | 排序模拟器（别名 `/simulator`）：交互式信息流、五阶段流水线回放、查看者画像编辑与流程 JSON 导出 |
+| `/analyzer` | 发帖测试：单帖分析与多帖对比，覆盖 30 个 Phoenix 输出头、加权拆解与投入模拟器试跑 |
+| `/weights` | 权重实验室：调节 Home Mixer 权重、多样性、关注外与 VMRanker 参数，查看实时排序与预设管理 |
+| `/history` | 分析历史：保存浏览器本地的单帖、对比与模拟记录，支持重新加载到发帖测试或模拟器 |
 
 ## 项目结构
 
 | 文件 | 内容 |
 | --- | --- |
-| [`src/data/upstreamSnapshot.ts`](src/data/upstreamSnapshot.ts) | 固定的上游提交和公开默认参数 |
-| [`src/core/pipeline.ts`](src/core/pipeline.ts) | 召回、过滤、评分、排序和混排路径 |
-| [`src/core/feed.ts`](src/core/feed.ts) | `slot_spread` 广告混排、品牌安全和信息流模块 |
-| [`scripts/e2e.mjs`](scripts/e2e.mjs) | 端到端检查、截图采集和流程导出 |
+| [`src/data/upstreamSnapshot.ts`](src/data/upstreamSnapshot.ts) | 固定的上游提交与公开默认参数 |
+| [`src/utils/scoring.ts`](src/utils/scoring.ts) | 统一的 `computeWeightedScore`、Phoenix 输出头元数据与模拟分数生成 |
+| [`src/core/pipeline.ts`](src/core/pipeline.ts) | 召回、水合、过滤、评分与混排流水线 |
+| [`src/core/feed.ts`](src/core/feed.ts) | `slot_spread` 广告混排、品牌安全与信息流模块 |
+| [`src/data/mockTweets.ts`](src/data/mockTweets.ts) | 中英文双语测试语料、运行场景与默认查看者画像 |
+| [`scripts/e2e.mjs`](scripts/e2e.mjs) | 端到端浏览器检查、截图采集与流程校验 |
 
 ## 模拟范围
 
-- 默认广告混排为 `slot_spread`：预留间隔广告位，为每个广告选取最近的兼容帖子，再按页容量截断。
-- 按用户活跃度分层的广告负载抽稀和按页面分数分层的广告负载默认关闭：对应参数列表为空。均匀分布的广告负载默认关闭，因为 `rust_home_mixer_ads_user_load_even_spread` 为 `false`；纯广告信息流默认关闭，因为 `rust_home_mixer_enable_ads_only_timeline` 为 `false`。
-- 固定版本中 `rust_home_mixer_ads_bs_v2_exp_enabled` 为 `false`，品牌安全判定使用 legacy 路径。
-- 非 NSFW 消费者的软 NSFW 过滤默认关闭，因为 `rust_home_mixer_enable_non_nsfw_consumer_soft_nsfw_filter` 为 `false`。改名后的 `SoftNsfwLabelHydrator` 同时服务两个软 NSFW 过滤器。
-- 同作者广告过滤默认关闭，因为 `rust_home_mixer_enable_organic_same_author_ad_filter` 为 `false`。
-- `post_video` 和 `grok_analyze` 权重保持 `0.0`；`share_via_copy_link` 使用公开权重 `20`。`completion` 权重也为 `0.0`，现在乘到视频续看项，不再单独相加。视频轮播及其 CTR 模型关闭，热门视频轮播来源和它的 popular-only 限制也默认关闭。轮播回退不生效，因为忽略计数为 `0`。
-- 价值模型使用 `rust_home_mixer_value_model_mode = weighted`；未模拟 `multiplicative` 路径及其 not-dwelled 幂次项。四个类别因子默认均为 `-1`，因此不启用覆盖。
-- 教师评分副作用默认启用；它复用已服务帖子的 Phoenix 分数并写入外部缓存，模拟器只记录检查点，不执行。
-- 作者冷启动只提升查看者理解语言可读的帖子；本地查看者语言固定为 `en`，无文本语言码不受限制。开关为 `rust_home_mixer_enable_viewer_cold_start_boost`。
-- 沉浸式作者和帖子互动计数默认开启，因为 `rust_home_mixer_enable_immersive_engagement_counts` 为 `true`；它们为视频候选和缓存请求条目补全计数。模拟器展示两个水合器，但不写缓存。请求缓存和排名器请求的跟随用户尺寸保持 `0`；影子流量为 `Experiment7Fou` 设置 `768`。VMRanker 连续值输入默认为空，因为 `rust_home_mixer_vm_ranker_continuous_indices` 默认为 `[]`。
-- `vm-ranker/params.rs` 默认开启价值模型计算和用户去偏，视频续看与主页访问权重分别为 `0.005` 和 `0.01`，DPP 窗口半距为 `2.5`，SID lambda 为 `0.5`。窗口本身仍关闭，因为 `rust_home_mixer_vm_ranker_dpp_window` 为 `0`。默认请求发送缓存的加权分且不请求头部明细，因此 VMRanker 仍复用 Home Mixer 加权分，不重算头部，也不执行去偏。
-- Home Mixer 对首页扩展行为头的融合权重保持 `0.0`；VMRanker 服务的权重不作用于缓存分路径。VMRanker 的帖子话题和最近浏览输入默认关闭，因为 `rust_home_mixer_vm_ranker_send_post_topics` 为 `false`。DPP 历史输入默认关闭，因为 `rust_home_mixer_vm_ranker_send_dpp_history` 为 `false`。默认向排名器发送不可参与互动和负面情绪标签，因为 `rust_home_mixer_vm_ranker_send_engagement_ineligible` 为 `true`。VMRanker 默认剔除实验载荷标记为不可参与互动的回复、分享和点击头，因为 `rust_home_mixer_vm_ranker_exclude_ineligible_engagement_heads` 为 `true`；本地测试数据不含实验载荷，因此不会剔除评分头。Phoenix 侧的 VMRanker 排序默认关闭，因为 `rust_home_mixer_enable_ranker_vm_rank` 为 `false`。
-- 公开仓库不含 `xai_post_text`，本地多语言分词可能与生产环境不一致。
+- **召回与预算。** 基于确定性本地测试数据模拟 Thunder、热门帖子、Simclusters、Phoenix、Phoenix 话题与缓存帖子（>= 500 条启用缓存路径），并由 `FairShareRankingFilter` 执行 2,800 条评分预算截断。
+- **过滤与可见性。** 覆盖时效、静音关键词、静音/屏蔽作者、已读与已服务历史（上限 100 个 ID，排除视频轮播历史）、`NonNsfwConsumerSoftNsfwFilter`、`OrganicSameAuthorAdFilter` 与可见性判定。
+- **评分与 VMRanker。** 使用公开 Home Mixer 权重（默认 `share_via_copy_link = 20`、`post_video = 0`、`grok_analyze = 0`、`completion = 0`），应用基于查看者理解语言的冷启动加权、作者多样性衰减、关注外系数及 VMRanker DPP（`theta = 0.65`，话题请求自动跳过）。
+- **混排。** 默认采用 `slot_spread` 广告混排，在 legacy 品牌安全路径下避免广告紧邻 `medium_risk` / `high_risk` 帖子，并插入推荐关注与提示模块。
 
 ## 开发与测试
 
@@ -86,19 +81,15 @@ npm run dev
 npm run check
 ```
 
-测试脚本在 `4173` 端口启动预览服务。结果、截图和压缩流程记录（`.json.gz`）写入 `artifacts/e2e/`。每条记录包含候选输入、请求上下文和权重。
+测试脚本在 `4173` 端口启动预览服务，并将报告、截图和压缩流程记录（`.json.gz`）写入 `artifacts/e2e/`。
 
-只跑端到端测试用 `npm run test:e2e`，只跑 DOM 恢复场景用 `npm run test:dom-recovery`。
+- `npm run test:e2e`：运行完整端到端测试。
+- `npm run test:fast`（或 `npm run check:fast`）：运行快速冒烟测试。
+- `npm run test:dom-recovery`：运行页面翻译器 DOM 恢复专项测试。
 
 ## 维护指南
 
-快照和实现同步更新，上游变更固定到具体提交。修改流水线时保持以下行为：
-
-- 默认路径在 VMRanker 中复用 Home Mixer 加权分。
-- 话题请求跳过 DPP。
-- 远端召回、向量和 Thompson 抽样使用可重复的本地测试数据。
-
-上游提交由 [`monitor-upstream`](.github/workflows/monitor-upstream.yml) 工作流每天检查。
+上游变更需将 [`src/data/upstreamSnapshot.ts`](src/data/upstreamSnapshot.ts) 与流水线实现同步更新并固定到具体提交。[`monitor-upstream`](.github/workflows/monitor-upstream.yml) 工作流每日检查上游提交。
 
 ## 许可证
 

@@ -36,26 +36,37 @@ export async function runP2Checks(page, baseUrl = 'http://127.0.0.1:4173') {
       await page.waitForFunction((zh) => Boolean(document.querySelector('button[aria-label="Switch to English"]')) === zh, zh);
 
       const routes = [];
-      for (const [path, heading] of [
-        ['simulator', zh ? '排序模拟器' : 'Ranking Simulator'],
-        ['weights', zh ? '权重实验室' : 'Weight Laboratory'],
-        ['history', zh ? '分析历史' : 'Analysis History'],
-      ]) {
-        for (const suffix of ['', '/']) {
-          const url = baseUrl + '/' + path + suffix;
+      const routeTargets = [
+        ['', zh ? '排序模拟器' : 'For You Simulator', ['']],
+        ['simulator', zh ? '排序模拟器' : 'For You Simulator', ['', '/']],
+        ['analyzer', zh ? '发帖测试' : 'Post Lab', ['', '/']],
+        ['weights', zh ? '权重实验室' : 'Weight Laboratory', ['', '/']],
+        ['history', zh ? '分析历史' : 'Analysis History', ['', '/']],
+      ];
+      for (const [path, heading, suffixes] of routeTargets) {
+        for (const suffix of suffixes) {
+          const fullPath = '/' + path + suffix;
+          const url = baseUrl + fullPath;
           await page.goto(url);
-          await page.waitForFunction((heading) => document.querySelector('h1')?.textContent.trim() === heading, heading);
+          await page.waitForFunction((expected) => document.querySelector('h1')?.textContent.trim() === expected, heading);
           if (suffix) {
             await page.reload();
-            await page.waitForFunction((heading) => document.querySelector('h1')?.textContent.trim() === heading, heading);
-            await shot(`deep-link-${path}-${lang}.png`);
+            await page.waitForFunction((expected) => document.querySelector('h1')?.textContent.trim() === expected, heading);
+            await shot(`deep-link-${path || 'root'}-${lang}.png`);
           }
           await healthy();
           const assets = await page.evaluate(() => [...document.querySelectorAll('script[type="module"][src]')].map((node) => node.getAttribute('src')));
           assert(assets.length > 0 && assets.every((src) => src.startsWith('/assets/')), 'Production assets must resolve from the deployment root');
-          routes.push({ path: '/' + path + suffix, assets, reloaded: Boolean(suffix) });
+          routes.push({ path: fullPath, assets, reloaded: Boolean(suffix) });
         }
       }
+      await page.goto(baseUrl + '/nonexistent-route-e2e');
+      await page.waitForFunction((expected) => document.querySelector('h1')?.textContent.trim() === expected, zh ? '页面未找到' : 'Page not found');
+      assert.equal(await page.evaluate(() => document.querySelector('.not-found-code')?.textContent.trim()), '404');
+      await healthy();
+      const notFoundAssets = await page.evaluate(() => [...document.querySelectorAll('script[type="module"][src]')].map((node) => node.getAttribute('src')));
+      assert(notFoundAssets.length > 0 && notFoundAssets.every((src) => src.startsWith('/assets/')), 'Production assets must resolve from the deployment root');
+      routes.push({ path: '/nonexistent-route-e2e', status: 404, assets: notFoundAssets });
       pass(`deep-links-${lang}`, routes);
 
       await page.goto(baseUrl + '/weights');
@@ -65,7 +76,7 @@ export async function runP2Checks(page, baseUrl = 'http://127.0.0.1:4173') {
       const preset = `P2-reload-${lang}-${Date.now()}`;
       try {
         await page.click(button(zh ? '保存预设' : 'Save Preset'));
-        await page.fill('input[placeholder]', preset);
+        await page.fill(`input[aria-label="${zh ? '预设名称' : 'Preset Name'}"]`, preset);
         await page.click(button(zh ? '保存' : 'Save'));
         await page.waitForFunction((name) => document.querySelector('[role="combobox"]')?.textContent.includes(name), preset);
         await page.press(favorite, 'End');
@@ -103,8 +114,35 @@ export async function runP2Checks(page, baseUrl = 'http://127.0.0.1:4173') {
       await page.focus('xpath=//div[@data-weight="topicOonWeightFactor"]/preceding-sibling::div[1]//*[@role="slider"]');
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), zh ? 'VMRanker 服务可用' : 'VMRanker service available');
+      const topicSwitch = `[role="switch"][aria-label="${zh ? '话题请求预览' : 'Topic request preview'}"]`;
+      await page.click(topicSwitch);
+      await page.waitForFunction(() => {
+        const slider = document.querySelector('[data-weight="topicOonWeightFactor"] [role="slider"]');
+        return slider && slider.tabIndex === 0 && !slider.closest('[aria-disabled="true"]');
+      });
+      const activeTopic = await page.evaluate(() => {
+        const slider = document.querySelector('[data-weight="topicOonWeightFactor"] [role="slider"]');
+        const input = document.querySelector('#input-topic-oon');
+        return {
+          disabled: slider.closest('[aria-disabled="true"]')?.getAttribute('aria-disabled') ?? null,
+          tabIndex: slider.tabIndex,
+          describedBy: slider.getAttribute('aria-describedby'),
+          inputDisabled: Boolean(input?.disabled),
+          help: document.querySelector('#topic-oon-help')?.textContent.trim(),
+        };
+      });
+      assert.equal(activeTopic.disabled, null);
+      assert.equal(activeTopic.tabIndex, 0);
+      assert.equal(activeTopic.describedBy, 'topic-oon-help');
+      assert.equal(activeTopic.inputDisabled, false);
+      assert(activeTopic.help.includes(zh ? '已开启话题请求预览' : 'Topic request preview is active'));
+      await page.click(topicSwitch);
+      await page.waitForFunction(() => {
+        const slider = document.querySelector('[data-weight="topicOonWeightFactor"] [role="slider"]');
+        return Boolean(slider?.closest('[aria-disabled="true"]'));
+      });
       await shot(`inactive-topic-factor-${lang}.png`);
-      pass(`inactive-topic-factor-${lang}`, { ...inactive, keyboardSkipsControl: true });
+      pass(`inactive-topic-factor-${lang}`, { ...inactive, keyboardSkipsControl: true, activeTopicToggled: true });
     }
     report.status = 'passed';
     report.completedAt = new Date().toISOString();

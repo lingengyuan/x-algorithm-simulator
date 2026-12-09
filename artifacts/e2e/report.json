@@ -1,55 +1,84 @@
 {
-  "runId": "1796524039237",
+  "runId": "1796786522474",
+  "mode": "full",
   "status": "passed",
-  "upstream": "e19d150d054046b0df526ebd21ac50d818167626",
+  "upstream": "c0101e4d732a6dd950a7eddcb428405a01565365",
   "browser": "ego-browser",
-  "startedAt": "2026-12-06T02:27:19.395Z",
+  "startedAt": "2026-12-09T03:22:02.593Z",
   "checks": [
     {
       "name": "deep-links-en",
       "status": "passed",
       "detail": [
         {
+          "path": "/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
           "path": "/simulator",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": true
+        },
+        {
+          "path": "/analyzer",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
+          "path": "/analyzer/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
+        },
+        {
+          "path": "/nonexistent-route-e2e",
+          "status": 404,
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ]
         }
       ]
     },
@@ -70,7 +99,8 @@
         "tabIndex": -1,
         "describedBy": "topic-oon-help",
         "help": "Only applies to topic requests. This standard feed preview does not use this parameter.",
-        "keyboardSkipsControl": true
+        "keyboardSkipsControl": true,
+        "activeTopicToggled": true
       }
     },
     {
@@ -78,46 +108,74 @@
       "status": "passed",
       "detail": [
         {
+          "path": "/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
           "path": "/simulator",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": true
+        },
+        {
+          "path": "/analyzer",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ],
+          "reloaded": false
+        },
+        {
+          "path": "/analyzer/",
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-DD2Wgfyl.js"
+            "/assets/index-YXnAnjeo.js"
           ],
           "reloaded": true
+        },
+        {
+          "path": "/nonexistent-route-e2e",
+          "status": 404,
+          "assets": [
+            "/assets/index-YXnAnjeo.js"
+          ]
         }
       ]
     },
@@ -138,7 +196,8 @@
         "tabIndex": -1,
         "describedBy": "topic-oon-help",
         "help": "仅适用于话题请求。当前为普通推荐预览，此参数不参与排序。",
-        "keyboardSkipsControl": true
+        "keyboardSkipsControl": true,
+        "activeTopicToggled": true
       }
     },
     {
@@ -149,17 +208,27 @@
     {
       "name": "analyzer-en",
       "status": "passed",
-      "detail": "Video fixture outputs and enabled home excursion seconds render without NaN."
+      "detail": "Video fixture outputs, weighted score, and enabled home excursion seconds render without NaN."
     },
     {
       "name": "compare-en",
       "status": "passed",
-      "detail": "Both inputs render a comparison table with continuous outputs."
+      "detail": "Both inputs render a comparison table with all 5 negative signals and save to History."
+    },
+    {
+      "name": "inject-to-simulator-en",
+      "status": "passed",
+      "detail": "Post Lab injects custom post into For You Simulator and cleans up."
     },
     {
       "name": "weights-en",
       "status": "passed",
       "detail": "Defaults, keyboard adjustment, and reset use current Home Mixer weights."
+    },
+    {
+      "name": "weights-filter-default-en",
+      "status": "passed",
+      "detail": "Apply pipeline filters defaults on and removes Graphic violence footage."
     },
     {
       "name": "post-video-weight-en",
@@ -172,14 +241,39 @@
       "detail": "The new Grok Analyze head is adjustable and changes a visible live-ranking score."
     },
     {
+      "name": "completion-weight-en",
+      "status": "passed",
+      "detail": "Video Completion weight changes live-ranking score on eligible video posts."
+    },
+    {
+      "name": "weight-propagation-en",
+      "status": "passed",
+      "detail": "Weight Lab edits show active banner on simulator and reset restores defaults."
+    },
+    {
       "name": "history-en",
       "status": "passed",
-      "detail": "Generated analysis remains available after route navigation."
+      "detail": "Single and compare records appear, Open in Post Lab reloads Post Lab, and Clear All uses native modal."
+    },
+    {
+      "name": "for-you-landing-en",
+      "status": "passed",
+      "detail": "Root route lands directly on For You Simulator with live timeline and 5-stage stepper."
+    },
+    {
+      "name": "interactive-feed-loop-en",
+      "status": "passed",
+      "detail": "Interactive like, inspector, Chinese muted keyword, Round 2 refresh, and reset session work."
     },
     {
       "name": "upstream-config-en",
       "status": "passed",
       "detail": "Header and configuration show the target commit and published defaults."
+    },
+    {
+      "name": "c0101e4-filters-en",
+      "status": "passed",
+      "detail": "NonNsfwConsumerSoftNsfwFilter drops OON soft-NSFW posts and OrganicSameAuthorAdFilter drops same-author ads."
     },
     {
       "name": "score-contributions-en",
@@ -194,7 +288,7 @@
     {
       "name": "for-you-en",
       "status": "passed",
-      "detail": "Playback, back, popular retrieval, merged provenance, VM scoring, DPP, and blending pass."
+      "detail": "Playback, back, jump-to-final, popular retrieval, merged provenance, VM scoring, DPP, and blending pass."
     },
     {
       "name": "layout-en-tablet",
@@ -209,17 +303,27 @@
     {
       "name": "analyzer-zh",
       "status": "passed",
-      "detail": "Video fixture outputs and enabled home excursion seconds render without NaN."
+      "detail": "Video fixture outputs, weighted score, and enabled home excursion seconds render without NaN."
     },
     {
       "name": "compare-zh",
       "status": "passed",
-      "detail": "Both inputs render a comparison table with continuous outputs."
+      "detail": "Both inputs render a comparison table with all 5 negative signals and save to History."
+    },
+    {
+      "name": "inject-to-simulator-zh",
+      "status": "passed",
+      "detail": "Post Lab injects custom post into For You Simulator and cleans up."
     },
     {
       "name": "weights-zh",
       "status": "passed",
       "detail": "Defaults, keyboard adjustment, and reset use current Home Mixer weights."
+    },
+    {
+      "name": "weights-filter-default-zh",
+      "status": "passed",
+      "detail": "Apply pipeline filters defaults on and removes Graphic violence footage."
     },
     {
       "name": "post-video-weight-zh",
@@ -232,14 +336,39 @@
       "detail": "The new Grok Analyze head is adjustable and changes a visible live-ranking score."
     },
     {
+      "name": "completion-weight-zh",
+      "status": "passed",
+      "detail": "Video Completion weight changes live-ranking score on eligible video posts."
+    },
+    {
+      "name": "weight-propagation-zh",
+      "status": "passed",
+      "detail": "Weight Lab edits show active banner on simulator and reset restores defaults."
+    },
+    {
       "name": "history-zh",
       "status": "passed",
-      "detail": "Generated analysis remains available after route navigation."
+      "detail": "Single and compare records appear, Open in Post Lab reloads Post Lab, and Clear All uses native modal."
+    },
+    {
+      "name": "for-you-landing-zh",
+      "status": "passed",
+      "detail": "Root route lands directly on For You Simulator with live timeline and 5-stage stepper."
+    },
+    {
+      "name": "interactive-feed-loop-zh",
+      "status": "passed",
+      "detail": "Interactive like, inspector, Chinese muted keyword, Round 2 refresh, and reset session work."
     },
     {
       "name": "upstream-config-zh",
       "status": "passed",
       "detail": "Header and configuration show the target commit and published defaults."
+    },
+    {
+      "name": "c0101e4-filters-zh",
+      "status": "passed",
+      "detail": "NonNsfwConsumerSoftNsfwFilter drops OON soft-NSFW posts and OrganicSameAuthorAdFilter drops same-author ads."
     },
     {
       "name": "score-contributions-zh",
@@ -254,7 +383,7 @@
     {
       "name": "for-you-zh",
       "status": "passed",
-      "detail": "Playback, back, popular retrieval, merged provenance, VM scoring, DPP, and blending pass."
+      "detail": "Playback, back, jump-to-final, popular retrieval, merged provenance, VM scoring, DPP, and blending pass."
     },
     {
       "name": "layout-zh-tablet",
@@ -316,7 +445,7 @@
       "status": "passed",
       "detail": {
         "rawCandidates": 3500,
-        "steps": 103
+        "steps": 106
       }
     },
     {
@@ -333,7 +462,7 @@
       "name": "legacy-nsfw-author-override",
       "status": "passed",
       "detail": {
-        "candidates": 2,
+        "candidates": 6,
         "verdict": "high_risk"
       }
     },
@@ -382,7 +511,7 @@
       "detail": {
         "locale": "en-US",
         "replaced": 0,
-        "skipped": 438
+        "skipped": 720
       }
     },
     {
@@ -414,7 +543,7 @@
       "detail": {
         "locale": "zh-CN",
         "replaced": 0,
-        "skipped": 438
+        "skipped": 720
       }
     },
     {
@@ -471,100 +600,119 @@
   "traces": [
     {
       "file": "for-you-en.json.gz",
-      "sha256": "0beae1b8ecd07893ef7aadbf1ed84b5272e837fc1354ac976c02865892b9ba53",
-      "bytes": 1213298,
-      "rawBytes": 3050892,
-      "rawSha256": "11618998f9c7f7b5cfb7651e86868a564e62e35cbf4ab7bf271d24e7f4e4a785",
+      "sha256": "b88bf1b256ee7cfd19267f5bfda372627f4cc81a07bf5fc88e5555a7c07cbb75",
+      "bytes": 90097,
+      "rawBytes": 423531,
+      "rawSha256": "e79d4dd88faa2043fd44957dfb49cd6301245755995ffbf984083d84c7fdbc42",
       "timingsMs": {
-        "click": 113,
-        "downloadEvent": 110,
-        "saveAs": 237
+        "click": 82,
+        "downloadEvent": 73,
+        "saveAs": 231,
+        "gzip": 4
       }
     },
     {
       "file": "for-you-zh.json.gz",
-      "sha256": "d9382a1798b510c8328877e54ef22da28e1d9282d774f1d0d7113d453d28c3e9",
-      "bytes": 1213279,
-      "rawBytes": 3050892,
-      "rawSha256": "70f2142a392df20168d7c6312bb14289beb23e5a90f6e3543c2b2dbc455e316c",
+      "sha256": "69a7a46eabff2d38161d32418863085d0687b470aa41a258ed6ffa40c9bb8496",
+      "bytes": 90257,
+      "rawBytes": 423777,
+      "rawSha256": "6944765460c0b1d138fd0588d46a9f9ba616326e68243862f6819955cde52724",
       "timingsMs": {
-        "click": 146,
-        "downloadEvent": 131,
-        "saveAs": 230
+        "click": 77,
+        "downloadEvent": 66,
+        "saveAs": 229,
+        "gzip": 4
       }
     },
     {
       "file": "fallback-zh.json.gz",
-      "sha256": "df5d2d3945dfc538bd2d5b39eaa1944083edd8a1c72bad0c4a19765c8dc05955",
-      "bytes": 1211189,
-      "rawBytes": 3042451,
-      "rawSha256": "326fb2c5ed21e3aac62d33454c0d3acf2b76295ed2ef2f7b4db07b7c1ce91882",
+      "sha256": "045ea8cb37bee3ce709aaba80133ea88251a5b45aa652d2f637ad27c592d5cad",
+      "bytes": 83682,
+      "rawBytes": 413846,
+      "rawSha256": "a88e329b5be4cde59b07fa9cde1e1782012cfcec729031b045bd9b97e57e74f5",
       "timingsMs": {
-        "click": 111,
-        "downloadEvent": 98,
-        "saveAs": 222
+        "click": 86,
+        "downloadEvent": 72,
+        "saveAs": 638,
+        "gzip": 6
       }
     },
     {
       "file": "topic-zh.json.gz",
-      "sha256": "4ea3e7eca17f837cb104b33f6a250dcdc92bfcebd758afda9e9a05e1d93e4325",
-      "bytes": 931897,
-      "rawBytes": 2411209,
-      "rawSha256": "9fcf07b12da7d25770b1972a546ec02fbaa8eb96bf86518e29448f0f88d4db0a",
+      "sha256": "899bba0aef24fcc1fc46d127d514d4944eb48645ceadc683a44da745ea7dd136",
+      "bytes": 66648,
+      "rawBytes": 314181,
+      "rawSha256": "e9ac8842663226b9fc3e2316a18dfd31e60c031dbc27a170038d0c9a708b79e6",
       "timingsMs": {
-        "click": 115,
-        "downloadEvent": 102,
-        "saveAs": 228
+        "click": 90,
+        "downloadEvent": 71,
+        "saveAs": 221,
+        "gzip": 4
       }
     },
     {
       "file": "ranked-following.json.gz",
-      "sha256": "98f342ad5ab717165b4b71b939994fb2ebb4ecb5473903ef69f4278b4a4570f2",
-      "bytes": 824806,
-      "rawBytes": 2082809,
-      "rawSha256": "546132731c6846116a173fa132a69ca5bd4ab6b1a83710548d1a0202ee691355",
+      "sha256": "1b69ec166c7754c02989ce40138edf1d8e38b887d9853ffa3c8619a2488ef3d9",
+      "bytes": 50624,
+      "rawBytes": 277358,
+      "rawSha256": "bba5bce63fb944b4f2cc085ec59ea62c948ec9cdf0b54b4eff0282b8bd48e03e",
       "timingsMs": {
-        "click": 118,
-        "downloadEvent": 100,
-        "saveAs": 221
+        "click": 100,
+        "downloadEvent": 88,
+        "saveAs": 223,
+        "gzip": 2
       }
     },
     {
       "file": "cached.json.gz",
-      "sha256": "a5a0857f9dfcf69ff5d83ef506224ccc029313367f58b66c7a8168784e2b4dfb",
-      "bytes": 6445087,
-      "rawBytes": 16166092,
-      "rawSha256": "9beab0a28145a17ec7f26d933bc910aefa7fdaefb9cf3cb45dad72d210617f27",
+      "sha256": "1f1b3bcbc68809fd866aaff6244d20c943e3d46580c0a820a1fe0ff6c75c4714",
+      "bytes": 402679,
+      "rawBytes": 1815726,
+      "rawSha256": "a317698ab01250c52df87a3bdab80dbc34b181cb675ad2c160758473950ffb26",
       "timingsMs": {
-        "click": 476,
-        "downloadEvent": 476,
-        "saveAs": 744
+        "click": 82,
+        "downloadEvent": 76,
+        "saveAs": 232,
+        "gzip": 16
       }
     },
     {
       "file": "without-videos.json.gz",
-      "sha256": "0a88adcd0f5b7b6d1d1c2cd221bff7080acd6c153a53807b93c78a437b5f3478",
-      "bytes": 1044354,
-      "rawBytes": 2618402,
-      "rawSha256": "f97454132e3f6165b2b164e2d5143ab17f03fcbbcbe9f79852d34745ca859ef1",
+      "sha256": "d117dda812b7159a8739439b85cf0bb273aee5db9c15b900ef002a7a443bb3f8",
+      "bytes": 69202,
+      "rawBytes": 339123,
+      "rawSha256": "57c7080f0ef12907f567a49746f0299c28369b6386257dc60ae01e9960fee3ca",
       "timingsMs": {
-        "click": 109,
-        "downloadEvent": 99,
-        "saveAs": 227
+        "click": 78,
+        "downloadEvent": 65,
+        "saveAs": 227,
+        "gzip": 3
       }
     },
     {
       "file": "source-budget.json.gz",
-      "sha256": "b66cb908d3b7e88d2d12930fb95776be1e1bd5ae6268e67b38998541e508173b",
-      "bytes": 36479702,
-      "rawBytes": 93451443,
-      "rawSha256": "e1f3fd3a90fdb35337d7f520584a2ad5157b27e193a3175440caf36aee1eaddb",
+      "sha256": "b66d3a4bf675fd105f2a685ff97e257a3f679d2513a19be315e2428deff98e8f",
+      "bytes": 1254540,
+      "rawBytes": 8132197,
+      "rawSha256": "9ad31c77bfd1589baf093e83d1b720deb149d1677a092bed3ac054ab081a25b0",
       "timingsMs": {
-        "click": 542,
-        "downloadEvent": 567,
-        "saveAs": 434
+        "click": 108,
+        "downloadEvent": 106,
+        "saveAs": 253,
+        "gzip": 43
       }
     }
   ],
-  "completedAt": "2026-12-06T02:34:53.821Z"
+  "phaseTimingsMs": {
+    "p2": 15459,
+    "legacyWeightPresets": 1257,
+    "lang-en": 8271,
+    "lang-zh": 10041,
+    "scenarios": 1782,
+    "sourceBudget": 1133,
+    "mobile": 1196,
+    "domRecovery": 10422
+  },
+  "completedAt": "2026-12-09T03:22:52.672Z",
+  "durationMs": 50079
 }

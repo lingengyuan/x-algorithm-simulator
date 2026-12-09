@@ -56,7 +56,11 @@ export async function runDomRecoveryChecks(page, baseUrl = 'http://127.0.0.1:417
   const goto = async (path) => { await page.goto(baseUrl + path); await page.waitForSelector('h1'); await watchErrors(); };
   const navigate = async (path) => {
     await page.click(`nav a[href="${path}"]`);
-    const headings = path === '/weights' ? ['Weight Laboratory', '权重实验室'] : ['Analysis History', '分析历史'];
+    const headings = path === '/weights'
+      ? ['Weight Laboratory', '权重实验室']
+      : path === '/analyzer'
+        ? ['Post Lab', '发帖测试']
+        : ['Analysis History', '分析历史'];
     await page.waitForFunction(({ path, headings }) => location.pathname === path && (headings.includes(document.querySelector('h1')?.textContent.trim()) || Boolean(document.querySelector('[data-testid="app-error"]'))), { path, headings });
     await healthy();
   };
@@ -93,7 +97,7 @@ export async function runDomRecoveryChecks(page, baseUrl = 'http://127.0.0.1:417
       assert.equal(value, 0.709);
       const preset = `DOM-regression-${lang}-${Date.now()}`;
       await clickButton(lang === 'zh' ? '保存预设' : 'Save Preset');
-      await page.fill('input[placeholder]', preset);
+      await page.fill(`input[aria-label="${lang === 'zh' ? '预设名称' : 'Preset Name'}"]`, preset);
       await clickButton(lang === 'zh' ? '保存' : 'Save');
       await page.waitForFunction((name) => document.querySelector('[role="combobox"]')?.textContent.includes(name), preset);
       assert((await translateText(page, '[role="combobox"] > span', true)).replaced > 0);
@@ -110,6 +114,8 @@ export async function runDomRecoveryChecks(page, baseUrl = 'http://127.0.0.1:417
 
       await goto('/simulator');
       assert.equal((await translateText(page, '#root')).replaced, 0);
+      await page.click('[data-testid="restart-pipeline"]');
+      await page.waitForFunction(() => document.querySelector('[data-testid="pipeline-progress"]')?.dataset.step === 'candidate_pool');
       await clickButton(lang === 'zh' ? '下一步' : 'Next step');
       await page.waitForFunction(() => document.querySelector('[data-testid="pipeline-progress"]')?.dataset.step !== 'candidate_pool');
       await clickButton(lang === 'zh' ? '上一步' : 'Previous step');
@@ -121,7 +127,7 @@ export async function runDomRecoveryChecks(page, baseUrl = 'http://127.0.0.1:417
       await shot(`simulator-${lang}.png`);
       pass(`protected-playback-${lang}`, 'Next, previous, play, and pause remain usable after translation attempts');
 
-      await goto('/');
+      await goto('/analyzer');
       assert((await translateText(page, '[role="combobox"] > span', true)).replaced > 0);
       await navigate('/history');
       pass(`translated-author-navigation-${lang}`, 'Unmount a translated author selection through real route navigation');
