@@ -7,7 +7,7 @@ import type {
   TweetCandidate,
 } from '@/core/types';
 import { BLENDING_DEFAULTS } from '@/data/upstreamSnapshot';
-import { containsKeywordSequence, tokenizePostText } from '@/utils/textTokens';
+import { containsKeywordSequence, tokenizePostText, type TextToken } from '@/utils/textTokens';
 
 const MIN_POSTS_FOR_ADS = 5;
 const DEFAULT_REQUESTED_SPACING = 3;
@@ -124,9 +124,9 @@ function createPostItem(tweet: TweetCandidate): FeedItem {
     label: tweet.visibilityAction === 'interstitial' ? 'Post · Interstitial' : 'Post',
     labelZh: tweet.visibilityAction === 'interstitial' ? '帖子 · 警示遮罩' : '帖子',
     title: tweet.authorName,
-    titleZh: tweet.authorName,
+    titleZh: tweet.authorNameZh ?? tweet.authorName,
     description: tweet.content,
-    descriptionZh: tweet.content,
+    descriptionZh: tweet.contentZh ?? tweet.content,
     source: 'ScoredPostsSource',
     sourceZh: '帖子排序来源',
   };
@@ -137,7 +137,10 @@ function createModuleItem(
   id: string,
   title: string,
   titleZh: string,
-  source: string
+  source: string,
+  description?: string,
+  descriptionZh?: string,
+  sourceZh?: string
 ): FeedItem {
   const labels: Record<Exclude<FeedItem['type'], 'post'>, [string, string]> = {
     ad: ['Ad', '广告'],
@@ -155,20 +158,27 @@ function createModuleItem(
     labelZh: labels[type][1],
     title,
     titleZh,
-    description: `${source} fixture`,
-    descriptionZh: `${source} 测试数据`,
+    description: description ?? `${title} (${source})`,
+    descriptionZh: descriptionZh ?? `${titleZh}（${sourceZh ?? source}）`,
     source,
-    sourceZh: source,
+    sourceZh: sourceZh ?? source,
   };
 }
 
 function createAdItem(ad: AdFixture): FeedItem {
+  const title = ad.title || 'Promoted post';
+  const titleZh = ad.titleZh || '推广内容';
+  const riskNote = `Brand safety: ${ad.brandSafetyRisk}`;
+  const riskNoteZh = `品牌安全等级：${ad.brandSafetyRisk}`;
   return createModuleItem(
     'ad',
     `module-ad-${ad.id}`,
-    'Promoted post fixture',
-    '推广内容测试数据',
-    'AdsSource'
+    title,
+    titleZh,
+    'AdsSource',
+    ad.description || riskNote,
+    ad.descriptionZh || riskNoteZh,
+    '广告来源'
   );
 }
 
@@ -198,7 +208,12 @@ function lowRiskAdRejected(
   below: TweetCandidate
 ): boolean {
   if (ad.brandSafetyRisk !== 'low' && ad.brandSafetyRisk !== 'ias') return false;
-  return above.brandSafetyVerdict === 'low_risk' || below.brandSafetyVerdict === 'low_risk';
+  return (
+    above.brandSafetyVerdict === 'low_risk' ||
+    below.brandSafetyVerdict === 'low_risk' ||
+    above.brandSafetyVerdict === 'unspecified' ||
+    below.brandSafetyVerdict === 'unspecified'
+  );
 }
 
 function handleRejected(
@@ -217,17 +232,30 @@ function handleRejected(
   return matches(above) || matches(below);
 }
 
-function keywordRejected(
-  ad: AdFixture,
-  above: TweetCandidate,
-  below: TweetCandidate
+interface PreparedKeyword {
+  raw: string;
+  tokens: TextToken[];
+}
+
+interface PreparedPostText {
+  content: string;
+  contentZh: string;
+  tokens: TextToken[];
+}
+
+function keywordRejectedPrepared(
+  keywords: readonly PreparedKeyword[],
+  above: PreparedPostText,
+  below: PreparedPostText
 ): boolean {
-  const keywords = ad.keywords.map(tokenizePostText).filter((tokens) => tokens.length > 0);
   if (!keywords.length) return false;
-  return [above, below].some((post) => {
-    const postTokens = tokenizePostText(post.content);
-    return keywords.some((keyword) => containsKeywordSequence(postTokens, keyword));
-  });
+  return [above, below].some((post) =>
+    keywords.some(({ raw, tokens }) =>
+      containsKeywordSequence(post.content, raw) ||
+      containsKeywordSequence(post.tokens, tokens) ||
+      (post.contentZh ? containsKeywordSequence(post.contentZh, raw) : false)
+    )
+  );
 }
 
 /** SlotSpreadAdsBlender reserves ad slots and pulls the nearest compatible posts into each pair. */
@@ -236,8 +264,23 @@ function slotSpread(scoredPosts: TweetCandidate[], ads: AdFixture[]): FeedItem[]
   const postCount = scoredPosts.length;
   if (!ads.length || postCount < MIN_POSTS_FOR_ADS) return postItems;
 
+  const preparedPosts: PreparedPostText[] = scoredPosts.map((post) => ({
+    content: post.content,
+    contentZh: post.contentZh || '',
+    tokens: tokenizePostText(post.content),
+  }));
+  const preparedAdKeywords: PreparedKeyword[][] = ads.map((ad) =>
+    ad.keywords
+      .filter((kw) => kw.trim().length > 0)
+      .map((raw) => ({ raw, tokens: tokenizePostText(raw) }))
+  );
+
   const sensitive = (ad: AdFixture) => ad.brandSafetyRisk === 'low' || ad.brandSafetyRisk === 'ias';
-  const safe = scoredPosts.filter((post) => !hasAvoid(post) && post.brandSafetyVerdict !== 'low_risk').length;
+  const safe = scoredPosts.filter((post) =>
+    !hasAvoid(post) &&
+    post.brandSafetyVerdict !== 'low_risk' &&
+    post.brandSafetyVerdict !== 'unspecified'
+  ).length;
   const low = scoredPosts.filter((post) => post.brandSafetyVerdict === 'low_risk').length;
   const medium = scoredPosts.filter((post) => post.brandSafetyVerdict === 'medium_risk').length;
   const spacing = requestedSpacing(ads);
@@ -278,6 +321,7 @@ function slotSpread(scoredPosts: TweetCandidate[], ads: AdFixture[]): FeedItem[]
     if (ad.brandSafetyRisk !== 'high' && safeFree + lowFree < 2) continue;
     if (sensitive(ad) && safeFree < 2) continue;
 
+    const adKeywords = preparedAdKeywords[adIndex];
     const above = slots[adBefore.size];
     const below = above + 1;
     const slotsLeft = slotCount - adBefore.size - 1;
@@ -287,12 +331,15 @@ function slotSpread(scoredPosts: TweetCandidate[], ads: AdFixture[]): FeedItem[]
       for (const lowOnly of preferLow ? [true, false] : [false]) {
         const usable = (position: number) => {
           if (used[position] || exclude.includes(position)) return false;
-          const post = scoredPosts[order[position]];
+          const postIndex = order[position];
+          const post = scoredPosts[postIndex];
+          const postText = preparedPosts[postIndex];
           if (lowOnly && post.brandSafetyVerdict !== 'low_risk') return false;
           return !isHighRisk(post) &&
             (post.brandSafetyVerdict !== 'medium_risk' || ad.brandSafetyRisk === 'high') &&
-            !lowRiskAdRejected(ad, post, post) && !handleRejected(ad, post, post) &&
-            !keywordRejected(ad, post, post);
+            !lowRiskAdRejected(ad, post, post) &&
+            !handleRejected(ad, post, post) &&
+            !keywordRejectedPrepared(adKeywords, postText, postText);
         };
         // Upstream scans outward and takes the preceding post first on a tie.
         for (let distance = 0; distance < postCount; distance += 1) {
@@ -314,7 +361,7 @@ function slotSpread(scoredPosts: TweetCandidate[], ads: AdFixture[]): FeedItem[]
       used[position] = true;
       const verdict = scoredPosts[order[position]].brandSafetyVerdict;
       if (verdict === 'low_risk') lowFree -= 1;
-      else if (!hasAvoid(scoredPosts[order[position]])) safeFree -= 1;
+      else if (!hasAvoid(scoredPosts[order[position]]) && verdict !== 'unspecified') safeFree -= 1;
     }
     adBefore.set(below, ad);
   }
@@ -331,39 +378,64 @@ function slotSpread(scoredPosts: TweetCandidate[], ads: AdFixture[]): FeedItem[]
   return truncated;
 }
 
+function safeModuleSlot(blended: readonly FeedItem[], preferredIndex: number): number {
+  const clamped = Math.max(0, Math.min(preferredIndex, blended.length));
+  const isSafeSlot = (index: number) =>
+    blended[index - 1]?.type !== 'ad' && blended[index]?.type !== 'ad';
+
+  for (let offset = 0; offset <= blended.length; offset += 1) {
+    const forward = clamped + offset;
+    if (forward <= blended.length && isSafeSlot(forward)) return forward;
+    const backward = clamped - offset;
+    if (offset > 0 && backward >= 0 && isSafeSlot(backward)) return backward;
+  }
+  return clamped;
+}
+
 function insertModules(items: FeedItem[], context: FilterContext): FeedItem[] {
   const blended = [...items];
 
   if (BLENDING_DEFAULTS.enablePrompts) {
     for (let index = 0; index < context.promptCount; index += 1) {
-      blended.splice(index, 0, createModuleItem(
+      const slot = safeModuleSlot(blended, index);
+      blended.splice(slot, 0, createModuleItem(
         'prompt',
         `module-prompt-${index}`,
-        'Conversation starter',
-        '互动提示',
-        'PromptsSource'
+        'Join the conversation',
+        '互动话题提示',
+        'PromptsSource',
+        'Suggested discussion prompt tailored to your timeline.',
+        '根据你的时间线兴趣推荐的讨论话题提示。',
+        '提示来源'
       ));
     }
   }
 
   if (BLENDING_DEFAULTS.enableWhoToFollow && context.whoToFollowEligible) {
-    const index = Math.min(BLENDING_DEFAULTS.whoToFollowPosition - 1, blended.length);
-    blended.splice(index, 0, createModuleItem(
+    const slot = safeModuleSlot(blended, BLENDING_DEFAULTS.whoToFollowPosition - 1);
+    blended.splice(slot, 0, createModuleItem(
       'who_to_follow',
       'module-who-to-follow',
       'Suggested accounts',
       '推荐关注账号',
-      'WhoToFollowSource'
+      'WhoToFollowSource',
+      'Creators active in your engaged AI & engineering topics.',
+      '活跃在你常互动的 AI 与工程话题下的创作者推荐。',
+      '推荐关注来源'
     ));
   }
 
   if (context.pushToHomeTweetId) {
-    blended.unshift(createModuleItem(
+    const slot = safeModuleSlot(blended, 0);
+    blended.splice(slot, 0, createModuleItem(
       'push_to_home',
       `module-push-to-home-${context.pushToHomeTweetId}`,
       'Push-to-home post',
       '置顶回流帖子',
-      'PushToHomeSource'
+      'PushToHomeSource',
+      `Pinned notification post ${context.pushToHomeTweetId}.`,
+      `通知回流置顶帖子 ${context.pushToHomeTweetId}。`,
+      '置顶回流来源'
     ));
   }
 
@@ -373,25 +445,31 @@ function insertModules(items: FeedItem[], context: FilterContext): FeedItem[] {
       BLENDING_DEFAULTS.maxJetfuelFramesPerResponse
     );
     for (let index = 0; index < frameCount; index += 1) {
-      const slot = Math.min((index + 1) * 4, blended.length);
+      const slot = safeModuleSlot(blended, (index + 1) * 4);
       blended.splice(slot, 0, createModuleItem(
         'frame',
         `module-frame-${index}`,
         'Jetfuel frame',
         'Jetfuel 框架',
-        'JetfuelFrameSource'
+        'JetfuelFrameSource',
+        'Interactive Jetfuel card module.',
+        '交互式 Jetfuel 卡片模块。',
+        'Jetfuel 框架来源'
       ));
     }
   }
 
   if (BLENDING_DEFAULTS.enableFeedSurvey && context.feedSurveyEligible) {
-    const index = Math.min(BLENDING_DEFAULTS.feedSurveyPosition - 1, blended.length);
-    blended.splice(index, 0, createModuleItem(
+    const slot = safeModuleSlot(blended, BLENDING_DEFAULTS.feedSurveyPosition - 1);
+    blended.splice(slot, 0, createModuleItem(
       'feed_survey',
       'module-feed-survey',
       'Feed survey',
-      '信息流问卷',
-      'FeedSurveySource'
+      '信息流体验问卷',
+      'FeedSurveySource',
+      'Quick feedback survey on feed relevance.',
+      '关于信息流内容相关性的快速体验问卷。',
+      '信息流问卷来源'
     ));
   }
 
@@ -403,9 +481,32 @@ function count(items: FeedItem[], type: FeedItem['type']): number {
   return items.filter((item) => item.type === type).length;
 }
 
+export function filterOrganicSameAuthorAds(
+  posts: readonly TweetCandidate[],
+  ads: readonly AdFixture[]
+): { kept: AdFixture[]; removed: AdFixture[] } {
+  const organicAuthors = new Set<string>();
+  for (const post of posts) {
+    for (const authorId of [post.authorId, post.retweetedAuthorId, ...(post.ancestorUserIds || [])]) {
+      if (authorId && authorId !== '0') organicAuthors.add(authorId);
+    }
+  }
+  const kept: AdFixture[] = [];
+  const removed: AdFixture[] = [];
+  for (const ad of ads) {
+    if (ad.authorId && ad.authorId !== '0' && organicAuthors.has(ad.authorId)) {
+      removed.push(ad);
+    } else {
+      kept.push(ad);
+    }
+  }
+  return { kept, removed };
+}
+
 export function buildForYouFeed(
   rankedPosts: TweetCandidate[],
-  context: FilterContext
+  context: FilterContext,
+  preFilteredAds?: AdFixture[]
 ): FeedBlendResult {
   // ScoredPostsServer serializes missing values before For You consumes the posts.
   const scoredPostCandidates = rankedPosts.map((post) => ({
@@ -413,15 +514,16 @@ export function buildForYouFeed(
     inNetwork: post.inNetwork ?? false,
     brandSafetyVerdict: post.brandSafetyVerdict ?? 'medium_risk',
   }));
-  const dedupedPosts = context.pushToHomeTweetId
+  const dedupedPosts = preFilteredAds === undefined && context.pushToHomeTweetId
     ? scoredPostCandidates.filter((post) =>
         post.id !== context.pushToHomeTweetId && post.originalTweetId !== context.pushToHomeTweetId
       )
     : scoredPostCandidates;
-  const organicAndAds = slotSpread(
-    dedupedPosts,
-    BLENDING_DEFAULTS.enableAds ? context.adFixtures : []
-  );
+  const rawAds = BLENDING_DEFAULTS.enableAds ? (preFilteredAds ?? context.adFixtures) : [];
+  const eligibleAds = preFilteredAds === undefined && BLENDING_DEFAULTS.organicSameAuthorAdFilter
+    ? filterOrganicSameAuthorAds(dedupedPosts, rawAds).kept
+    : rawAds;
+  const organicAndAds = slotSpread(dedupedPosts, eligibleAds);
   const feedItems = insertModules(organicAndAds, context).map((item, index) => ({
     ...item,
     rank: index + 1,

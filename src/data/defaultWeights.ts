@@ -3,9 +3,15 @@ import { UPSTREAM_DEFAULT_WEIGHTS } from '@/data/upstreamSnapshot';
 
 export const DEFAULT_WEIGHTS: WeightConfig = { ...UPSTREAM_DEFAULT_WEIGHTS };
 
+export function areWeightsEqual(a: WeightConfig, b: WeightConfig): boolean {
+  const keys = Object.keys(DEFAULT_WEIGHTS) as Array<keyof WeightConfig>;
+  return keys.every((key) => a[key] === b[key]);
+}
+
 export type AdjustableWeightKey =
   | 'favoriteWeight'
   | 'replyWeight'
+  | 'bidirectionalFollowReplyWeightBoost'
   | 'retweetWeight'
   | 'photoExpandWeight'
   | 'videoOpenWeight'
@@ -50,8 +56,16 @@ export function weightPrecision(step: number): number {
   return text.includes('.') ? text.split('.')[1].length : 0;
 }
 
+export function valuePrecision(value: number): number {
+  const rounded = Number(value.toFixed(6));
+  const text = rounded.toString();
+  if (text.includes('e-')) return Number(text.split('e-')[1]);
+  return text.includes('.') ? text.split('.')[1].length : 0;
+}
+
 export function formatWeight(value: number, step: number): string {
-  return value.toFixed(weightPrecision(step));
+  const precision = Math.min(4, Math.max(weightPrecision(step), valuePrecision(value)));
+  return value.toFixed(precision);
 }
 
 // The ranges are UI editing bounds; the default values are the published upstream snapshot.
@@ -65,6 +79,12 @@ export const WEIGHT_METADATA: Record<AdjustableWeightKey, WeightMetadata> = {
     name: 'Reply', nameZh: '回复',
     description: 'Base weight × predicted reply probability', descriptionZh: '基础权重 × 预测回复概率',
     min: 0, max: 20, step: 0.5, type: 'positive',
+  },
+  bidirectionalFollowReplyWeightBoost: {
+    name: 'Mutual-Follow Reply Boost', nameZh: '互关回复加权',
+    description: 'Added to reply weight on original posts from mutual-follow authors',
+    descriptionZh: '互关作者原创帖的回复额外加权',
+    min: 0, max: 30, step: 0.5, type: 'positive',
   },
   retweetWeight: {
     name: 'Repost', nameZh: '转帖',
@@ -84,7 +104,7 @@ export const WEIGHT_METADATA: Record<AdjustableWeightKey, WeightMetadata> = {
   clickWeight: {
     name: 'Post Click', nameZh: '点击帖子',
     description: 'Weight × predicted post-click probability', descriptionZh: '权重 × 预测帖子点击概率',
-    min: 0, max: 5, step: 0.001, type: 'positive',
+    min: 0, max: 5, step: 0.01, type: 'positive',
   },
   openLinkWeight: {
     name: 'Open Link', nameZh: '打开链接',
@@ -104,7 +124,7 @@ export const WEIGHT_METADATA: Record<AdjustableWeightKey, WeightMetadata> = {
   shareWeight: {
     name: 'Share', nameZh: '分享',
     description: 'Weight × predicted share probability', descriptionZh: '权重 × 预测分享概率',
-    min: 0, max: 10, step: 0.001, type: 'positive',
+    min: 0, max: 10, step: 0.05, type: 'positive',
   },
   shareViaDmWeight: {
     name: 'Share via DM', nameZh: '私信分享',
@@ -174,12 +194,12 @@ export const WEIGHT_METADATA: Record<AdjustableWeightKey, WeightMetadata> = {
   notInterestedWeight: {
     name: 'Not Interested', nameZh: '不感兴趣',
     description: 'Weight × predicted not-interested probability', descriptionZh: '权重 × 预测不感兴趣概率',
-    min: -80, max: 0, step: 0.001, type: 'negative',
+    min: -80, max: 0, step: 0.1, type: 'negative',
   },
   blockAuthorWeight: {
     name: 'Block Author', nameZh: '屏蔽作者',
     description: 'Weight × predicted block probability', descriptionZh: '权重 × 预测屏蔽概率',
-    min: -80, max: 0, step: 0.001, type: 'negative',
+    min: -80, max: 0, step: 0.1, type: 'negative',
   },
   muteAuthorWeight: {
     name: 'Mute Author', nameZh: '静音作者',

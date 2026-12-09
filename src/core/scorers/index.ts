@@ -1,8 +1,22 @@
 import type { FilterContext, ScorerResult, TweetCandidate, WeightConfig } from '@/core/types';
 import { CACHED_POSTS_MIN_COUNT, PHOENIX_DEFAULTS, RANKING_CONSTANTS, RANKING_DEFAULTS } from '@/data/upstreamSnapshot';
 import { computeWeightedScore, createSeededRandom, hashString } from '@/utils/scoring';
+import { extractTimestampFromSnowflake } from '@/utils/snowflake';
 
 const EPSILON = 1e-6;
+
+export function compareRankedCandidates(left: TweetCandidate, right: TweetCandidate): number {
+  const leftHasDpp = left.dppRank !== undefined;
+  const rightHasDpp = right.dppRank !== undefined;
+  if (leftHasDpp && rightHasDpp) {
+    if (left.dppRank !== right.dppRank) {
+      return left.dppRank! - right.dppRank!;
+    }
+  } else if (leftHasDpp !== rightHasDpp) {
+    return leftHasDpp ? -1 : 1;
+  }
+  return (right.finalScore ?? 0) - (left.finalScore ?? 0);
+}
 
 export function runPhoenixScorer(candidates: TweetCandidate[]): ScorerResult {
   return {
@@ -90,6 +104,14 @@ function readableByViewer(understood: Set<string>, candidate: TweetCandidate): b
   return understood.has(TWEET_LANGUAGE_ALIASES.get(lowercase) ?? candidate.languageCode);
 }
 
+function candidateCreatedAtMs(candidate: TweetCandidate): number | undefined {
+  try {
+    return extractTimestampFromSnowflake(candidate.id);
+  } catch {
+    return undefined;
+  }
+}
+
 function applyAuthorColdStart(
   candidates: TweetCandidate[],
   weights: WeightConfig,
@@ -113,8 +135,6 @@ function applyAuthorColdStart(
     }));
   }
 
-  // The published defaults define a one-slot range [15, 16), so the target is deterministic.
-  const target = rankedAll[low];
   const nonzeroOrder = scores
     .map((score, index) => ({ index, score }))
     .filter(({ score }) => score !== 0)
@@ -125,18 +145,27 @@ function applyAuthorColdStart(
 
   const eligible = candidates
     .map((candidate, index) => ({ candidate, index, score: scores[index] }))
-    .filter(({ candidate, index }) =>
-      !candidate.inReplyToTweetId &&
-      !candidate.originalTweetId &&
-      candidate.authorFollowers !== undefined &&
-      candidate.authorFollowers <= weights.coldStartFollowerCap &&
-      candidate.viewCountOnHome !== undefined &&
-      candidate.viewCountOnHome < weights.coldStartImpressionThreshold &&
-      context.currentTime >= candidate.createdAt &&
-      context.currentTime - candidate.createdAt <= weights.coldStartMaxPostAgeSecs * 1000 &&
-      (positionByIndex.get(index) ?? Number.MAX_SAFE_INTEGER) < maxPosition &&
-      (understood === undefined || readableByViewer(understood, candidate))
-    )
+    .filter(({ candidate, index }) => {
+      if (candidate.inReplyToTweetId || candidate.originalTweetId) return false;
+      if (candidate.authorFollowers === undefined || candidate.authorFollowers > weights.coldStartFollowerCap) {
+        return false;
+      }
+      if (candidate.viewCountOnHome === undefined || candidate.viewCountOnHome >= weights.coldStartImpressionThreshold) {
+        return false;
+      }
+      const createdAtMs = candidateCreatedAtMs(candidate);
+      if (
+        createdAtMs === undefined ||
+        context.currentTime < createdAtMs ||
+        context.currentTime - createdAtMs > weights.coldStartMaxPostAgeSecs * 1000
+      ) {
+        return false;
+      }
+      if ((positionByIndex.get(index) ?? Number.MAX_SAFE_INTEGER) >= maxPosition) {
+        return false;
+      }
+      return understood === undefined || readableByViewer(understood, candidate);
+    })
     .sort((left, right) => right.score - left.score || right.index - left.index);
 
   if (!eligible.length) {
@@ -147,6 +176,9 @@ function applyAuthorColdStart(
   }
 
   const random = createSeededRandom(hashString(candidates.map((candidate) => candidate.content).join('|')) || 1);
+  const slotIndex = high - low > 1 ? low + Math.floor(random() * (high - low)) : low;
+  const target = rankedAll[slotIndex];
+
   const sampled = eligible.map((item) => {
     const views = item.candidate.viewCountOnHome ?? 0;
     const favorites = Math.min(Math.max(item.candidate.favoriteCount ?? 0, 0), views);
@@ -172,8 +204,7 @@ function applyAuthorColdStart(
 
 function applyAuthorDiversity(
   candidates: TweetCandidate[],
-  weights: WeightConfig,
-  hasCachedPosts: boolean
+  weights: WeightConfig
 ): TweetCandidate[] {
   const sorted = candidates
     .map((candidate, index) => ({ candidate, index }))
@@ -183,38 +214,22 @@ function applyAuthorDiversity(
       left.index - right.index
     );
   const authorCounts = new Map<string, number>();
-  const lastAuthorRank = new Map<string, number>();
   const scoreById = new Map<string, number>();
-  const contextById = new Map<string, NonNullable<TweetCandidate['slateContext']>>();
-  const persistCachedContexts = hasCachedPosts &&
-    candidates.every((candidate) => candidate.slateContext !== undefined);
 
-  for (const [poolRank, { candidate }] of sorted.entries()) {
+  for (const { candidate } of sorted) {
     const occurrence = authorCounts.get(candidate.authorId) ?? 0;
-    const previousRank = lastAuthorRank.get(candidate.authorId);
     authorCounts.set(candidate.authorId, occurrence + 1);
-    lastAuthorRank.set(candidate.authorId, poolRank);
     const preDiversityScore = candidate.coldStartAdjustedScore ?? 0;
     const multiplier = weights.enableAuthorDiversity
       ? (1 - weights.authorDiversityFloor) * Math.pow(weights.authorDiversityDecay, occurrence) +
         weights.authorDiversityFloor
       : 1;
     scoreById.set(candidate.id, preDiversityScore * multiplier);
-    contextById.set(candidate.id, {
-      k: occurrence,
-      poolRank,
-      poolRankGap: previousRank === undefined ? undefined : poolRank - previousRank,
-      fatigue: 0,
-      preDiversityScore,
-    });
   }
 
   return candidates.map((candidate) => ({
     ...candidate,
     diversityAdjustedScore: scoreById.get(candidate.id) ?? candidate.coldStartAdjustedScore ?? 0,
-    slateContext: hasCachedPosts
-      ? (persistCachedContexts ? candidate.slateContext : undefined)
-      : contextById.get(candidate.id),
   }));
 }
 
@@ -223,22 +238,24 @@ export function runRankingScorer(
   weights: WeightConfig,
   context: FilterContext
 ): { result: ScorerResult; updatedCandidates: TweetCandidate[] } {
+  const hasCachedPosts = context.cachedPostIds.length >= CACHED_POSTS_MIN_COUNT;
   const weightedCandidates = candidates.map((candidate) => {
     const breakdown = computeWeightedScore(candidate, weights, context.viewerFollowerCount);
     return {
       ...candidate,
       rawWeightedScore: breakdown.combined,
       topHeads: weights.enableVMRanker ? breakdown.topHeads : [],
-      weightedScore: context.cachedPostIds.length >= CACHED_POSTS_MIN_COUNT
+      weightedScore: hasCachedPosts
         ? candidate.weightedScore ?? breakdown.score : breakdown.score,
     };
   });
   const coldStartedCandidates = applyAuthorColdStart(weightedCandidates, weights, context);
-  const diversityCandidates = weights.enableVMRanker ? applyAuthorDiversity(
-    coldStartedCandidates,
-    weights,
-    context.cachedPostIds.length >= CACHED_POSTS_MIN_COUNT
-  ) : coldStartedCandidates.map((candidate) => ({ ...candidate, diversityAdjustedScore: candidate.coldStartAdjustedScore }));
+  const diversityCandidates = weights.enableVMRanker
+    ? applyAuthorDiversity(coldStartedCandidates, weights)
+    : coldStartedCandidates.map((candidate) => ({
+        ...candidate,
+        diversityAdjustedScore: candidate.coldStartAdjustedScore,
+      }));
   const effectiveOonFactor = getEffectiveOonFactor(context, weights);
   const updatedCandidates = diversityCandidates.map((candidate) => {
     const oonApplies = weights.enableVMRanker && (candidate.inNetwork === false || (
@@ -382,12 +399,19 @@ export function runVMRanker(
     return {
       updatedCandidates: candidates,
       result: {
-        scorerId: 'vm_ranker', scorerName: 'VMRanker',
+        scorerId: 'vm_ranker',
+        scorerName: 'VMRanker',
         summary: { dppEnabled: false, dppSkipReason: 'topic-request-default' },
-        candidateScores: candidates.map((candidate) => ({ candidateId: candidate.id, scores: {}, finalScore: candidate.finalScore ?? 0 })),
+        candidateScores: candidates.map((candidate) => ({
+          candidateId: candidate.id,
+          scores: {},
+          finalScore: candidate.finalScore ?? 0,
+        })),
       },
     };
   }
+
+  const beforeById = new Map(candidates.map((item) => [item.id, item.finalScore ?? 0]));
   const pool = candidates
     .map((candidate, index) => ({ candidate, index }))
     .filter(({ candidate }) => candidate.finalScore !== undefined)
@@ -418,27 +442,51 @@ export function runVMRanker(
     };
   }
 
-  const maxScore = Math.max(pool[0].candidate.finalScore ?? 0, EPSILON);
   const theta = Math.min(Math.max(weights.vmRankerTheta, 0), 1 - EPSILON);
-  const alpha = theta / (2 * (1 - theta));
-  const embeddings = pool.map(({ candidate }) =>
-    candidate.embedding?.length ? candidate.embedding : deterministicFallbackEmbedding(candidate)
-  );
-  const quality = pool.map(({ candidate }) =>
-    Math.exp(alpha * ((candidate.finalScore ?? 0) / maxScore))
-  );
-  const kernel = pool.map((_, leftIndex) => pool.map((__, rightIndex) =>
-    quality[leftIndex] * quality[rightIndex] * (
-      leftIndex === rightIndex ? 1 : cosine(embeddings[leftIndex], embeddings[rightIndex])
-    )
-  ));
-  const selectedPoolIndexes = greedyDpp(kernel, weights.vmRankerTopK);
-  const selectedIds = new Set(selectedPoolIndexes.map((index) => pool[index].candidate.id));
-  const updatedCandidates = candidates.map((candidate) => ({
-    ...candidate,
-    finalScore: selectedIds.has(candidate.id) ? candidate.finalScore ?? 0 : 0,
-    vmRankerSelected: selectedIds.has(candidate.id),
-  }));
+  const topK = Math.min(weights.vmRankerTopK, pool.length);
+  let selectedPoolIndexes: number[];
+
+  if (theta === 0) {
+    selectedPoolIndexes = pool.slice(0, topK).map((_, index) => index);
+  } else {
+    const maxScore = Math.max(pool[0].candidate.finalScore ?? 0, EPSILON);
+    const alpha = theta / (2 * (1 - theta));
+    const embeddings = pool.map(({ candidate }) =>
+      candidate.embedding?.length ? candidate.embedding : deterministicFallbackEmbedding(candidate)
+    );
+    const quality = pool.map(({ candidate }) =>
+      Math.exp(alpha * ((candidate.finalScore ?? 0) / maxScore))
+    );
+    const kernel = pool.map((_, leftIndex) => pool.map((__, rightIndex) =>
+      quality[leftIndex] * quality[rightIndex] * (
+        leftIndex === rightIndex ? 1 : cosine(embeddings[leftIndex], embeddings[rightIndex])
+      )
+    ));
+    selectedPoolIndexes = greedyDpp(kernel, topK);
+
+    if (selectedPoolIndexes.length < topK) {
+      const already = new Set(selectedPoolIndexes);
+      for (let poolIndex = 0; poolIndex < pool.length && selectedPoolIndexes.length < topK; poolIndex += 1) {
+        if (!already.has(poolIndex)) selectedPoolIndexes.push(poolIndex);
+      }
+    }
+  }
+
+  const dppRankById = new Map<string, number>();
+  selectedPoolIndexes.forEach((poolIndex, rank) => {
+    dppRankById.set(pool[poolIndex].candidate.id, rank);
+  });
+
+  const updatedCandidates = candidates.map((candidate) => {
+    const dppRank = dppRankById.get(candidate.id);
+    const selected = dppRank !== undefined;
+    return {
+      ...candidate,
+      finalScore: selected ? (candidate.finalScore ?? 0) : 0,
+      vmRankerSelected: selected,
+      dppRank,
+    };
+  });
 
   return {
     result: {
@@ -450,13 +498,13 @@ export function runVMRanker(
         topK: weights.vmRankerTopK,
         maxSelectedRank: weights.vmRankerMaxSelectedRank,
         poolSize: pool.length,
-        selectedCount: selectedIds.size,
-        scoreRescaling: 'unchanged-selected-zero-unselected',
+        selectedCount: dppRankById.size,
+        scoreRescaling: theta > 0 ? 'dpp-order-preserving' : 'unchanged-selected-zero-unselected',
       },
       candidateScores: updatedCandidates.map((candidate) => ({
         candidateId: candidate.id,
         scores: {
-          beforeVM: candidates.find((item) => item.id === candidate.id)?.finalScore ?? 0,
+          beforeVM: beforeById.get(candidate.id) ?? 0,
           selected: candidate.vmRankerSelected ? 1 : 0,
         },
         finalScore: candidate.finalScore ?? 0,
@@ -483,7 +531,7 @@ export function runAllScorers(
   });
 
   const finalCandidates = [...(vm?.updatedCandidates ?? ranking.updatedCandidates)].sort(
-    (left, right) => (right.finalScore ?? 0) - (left.finalScore ?? 0)
+    compareRankedCandidates
   );
   return { results, finalCandidates };
 }

@@ -1,5 +1,29 @@
-import type { HeadContribution, PhoenixScores, TweetCandidate, TweetInput, WeightConfig } from '@/core/types';
-import { RANKING_CONSTANTS, VALUE_MODEL_FIXED_WEIGHTS } from '@/data/upstreamSnapshot';
+import type {
+  AnalysisResult,
+  HeadContribution,
+  PhoenixScores,
+  TweetCandidate,
+  TweetInput,
+  WeightConfig,
+} from '@/core/types';
+import {
+  RANKING_CONSTANTS,
+  UPSTREAM_DEFAULT_WEIGHTS,
+  VALUE_MODEL_FIXED_WEIGHTS,
+} from '@/data/upstreamSnapshot';
+
+export interface ViewerBias {
+  authorAffinity?: number;
+  topicAffinity?: number;
+  isInNetwork?: boolean;
+}
+
+export type HeatTweetMeta = Partial<
+  Pick<TweetInput, 'hasMedia' | 'videoDurationMs' | 'followerCount' | 'authorType'>
+> & {
+  inNetwork?: boolean;
+  isMutualFollowAuthor?: boolean;
+};
 
 function clamp(value: number, min = 0, max = 1): number {
   return Math.max(min, Math.min(max, value));
@@ -27,101 +51,145 @@ export function createSeededRandom(seed: number): () => number {
   };
 }
 
+function jitter(base: number, rng: () => number, maxFraction = 0.06): number {
+  return base * (1 + (rng() * 2 - 1) * maxFraction);
+}
+
 /**
  * Produces deterministic synthetic values for the published Phoenix output heads.
- * This is deliberately not presented as inference from X's open-source model weights.
+ * Uses smooth, unsaturated scaling so content, media, author tier, and viewer affinity
+ * drive realistic action probabilities rather than saturating at 1.0.
  */
-export function simulatePhoenixScores(tweet: TweetInput, seed?: number): PhoenixScores {
+export function simulatePhoenixScores(
+  tweet: TweetInput,
+  seed?: number,
+  viewerBias?: ViewerBias
+): PhoenixScores {
   const rng = createSeededRandom(seed ?? generateSeedFromInput(tweet));
-  let baseEngagement = 0.3;
 
-  if (tweet.content.length > 200) baseEngagement += 0.1;
-  else if (tweet.content.length > 100) baseEngagement += 0.05;
-  else if (tweet.content.length < 20) baseEngagement -= 0.05;
+  const followerSignal = clamp(Math.log10(Math.max(10, tweet.followerCount)) / 8, 0.12, 0.85);
+  let contentSignal = 0;
+  if (tweet.content.length > 200) contentSignal += 0.10;
+  else if (tweet.content.length > 100) contentSignal += 0.06;
+  else if (tweet.content.length > 40) contentSignal += 0.02;
+  else if (tweet.content.length < 20) contentSignal -= 0.05;
 
-  if (tweet.hasMedia === 'video') baseEngagement += 0.2;
-  else if (tweet.hasMedia === 'image') baseEngagement += 0.15;
+  const hasQuestion = tweet.content.includes('?') || tweet.content.includes('？');
+  if (hasQuestion) contentSignal += 0.06;
 
-  const authorBoost = tweet.authorType === 'influencer'
-    ? 0.15
-    : tweet.authorType === 'verified'
-      ? 0.08
-      : 0;
-  const followerInfluence = Math.log10(tweet.followerCount + 1) / 7;
   let contentQuality = 0;
-
-  if (tweet.content.includes('?')) contentQuality += 0.05;
-  if (/[!]{2,}/.test(tweet.content)) contentQuality -= 0.02;
-  if ((tweet.content.match(/@\w+/g)?.length || 0) > 3) contentQuality -= 0.05;
+  if (/[!！]{2,}/.test(tweet.content)) contentQuality -= 0.04;
+  if ((tweet.content.match(/@\w+/g)?.length || 0) > 3) contentQuality -= 0.06;
   if ((tweet.content.match(/#\w+/g)?.length || 0) > 5) contentQuality -= 0.08;
 
   const emojiCount = (tweet.content.match(/[\u{1F300}-\u{1F9FF}]/gu) || []).length;
-  if (emojiCount > 0 && emojiCount <= 3) contentQuality += 0.03;
-  else if (emojiCount > 5) contentQuality -= 0.03;
+  if (emojiCount > 0 && emojiCount <= 3) contentQuality += 0.02;
+  else if (emojiCount > 5) contentQuality -= 0.04;
 
-  const engagement = clamp(baseEngagement + authorBoost + followerInfluence + contentQuality);
-  const favoriteScore = clamp(engagement + (rng() - 0.5) * 0.15);
-  const replyScore = clamp(
-    engagement * 0.6 + (rng() - 0.5) * 0.1 + (tweet.content.includes('?') ? 0.1 : 0)
+  const mediaSignal = tweet.hasMedia === 'video' ? 0.14 : tweet.hasMedia === 'image' ? 0.10 : 0;
+  const authorTierSignal = tweet.authorType === 'influencer'
+    ? 0.08
+    : tweet.authorType === 'verified'
+      ? 0.04
+      : 0;
+
+  const authorAffinity = clamp(viewerBias?.authorAffinity ?? 0, -1, 1);
+  const topicAffinity = clamp(viewerBias?.topicAffinity ?? 0, -1, 1);
+  const inNetworkBoost = viewerBias?.isInNetwork ? 0.07 : 0;
+  const affinityShift = authorAffinity * 0.18 + topicAffinity * 0.14 + inNetworkBoost;
+
+  const signal = clamp(
+    0.16 + followerSignal * 0.36 + contentSignal + contentQuality + mediaSignal + authorTierSignal + affinityShift,
+    0.05,
+    0.95
   );
-  const retweetScore = clamp(engagement * 0.7 + (rng() - 0.5) * 0.12);
-  const photoExpandScore = tweet.hasMedia === 'image'
-    ? clamp(0.5 + (rng() - 0.5) * 0.2)
-    : 0.05;
-  const videoOpenScore = tweet.hasMedia === 'video'
-    ? clamp(0.55 + (rng() - 0.5) * 0.2)
-    : 0.01;
-  const clickScore = clamp(engagement * 0.4 + (rng() - 0.5) * 0.1);
-  const openLinkScore = clamp(clickScore * 0.55 + (rng() - 0.5) * 0.08);
-  const profileClickScore = clamp(engagement * 0.3 + (rng() - 0.5) * 0.08 + authorBoost);
 
-  let vqvBoost = 0;
+  const favoriteScore = clamp(jitter(0.03 + signal * 0.38, rng), 0.03, 0.42);
+  const replyScore = clamp(
+    jitter(0.006 + signal * 0.08 + (hasQuestion ? 0.024 : 0), rng),
+    0.006,
+    0.11
+  );
+  const retweetScore = clamp(jitter(0.008 + signal * 0.125, rng), 0.008, 0.14);
+  const photoExpandScore = tweet.hasMedia === 'image'
+    ? clamp(jitter(0.16 + signal * 0.36, rng), 0.12, 0.56)
+    : clamp(jitter(0.012, rng), 0.005, 0.02);
+  const videoOpenScore = tweet.hasMedia === 'video'
+    ? clamp(jitter(0.18 + signal * 0.36, rng), 0.14, 0.58)
+    : clamp(jitter(0.006, rng), 0.002, 0.012);
+  const clickScore = clamp(
+    jitter(0.03 + signal * 0.25 + (tweet.hasMedia !== 'none' ? 0.03 : 0), rng),
+    0.03,
+    0.32
+  );
+  const openLinkScore = clamp(jitter(clickScore * 0.44, rng), 0.01, 0.15);
+  const profileClickScore = clamp(
+    jitter(0.01 + signal * 0.105 + authorTierSignal * 0.28, rng),
+    0.01,
+    0.14
+  );
+
+  let vqvDurationBoost = 0;
   if (tweet.hasMedia === 'video' && tweet.videoDurationMs) {
     const durationSeconds = tweet.videoDurationMs / 1_000;
-    if (durationSeconds >= 30 && durationSeconds <= 60) vqvBoost = 0.15;
-    else if (durationSeconds <= 180) vqvBoost = 0.1;
-    else vqvBoost = 0.05;
+    if (durationSeconds >= 30 && durationSeconds <= 60) vqvDurationBoost = 0.09;
+    else if (durationSeconds <= 180) vqvDurationBoost = 0.06;
+    else vqvDurationBoost = 0.03;
   }
 
   const vqvScore = tweet.hasMedia === 'video'
-    ? clamp(0.4 + vqvBoost + (rng() - 0.5) * 0.15)
-    : 0.02;
-  const shareScore = clamp(engagement * 0.4 + (rng() - 0.5) * 0.1);
-  const shareViaDmScore = clamp(engagement * 0.2 + (rng() - 0.5) * 0.08);
-  const shareViaCopyLinkScore = clamp(engagement * 0.25 + (rng() - 0.5) * 0.08);
-  const dwellScore = clamp(0.3 + tweet.content.length / 1_000 + (rng() - 0.5) * 0.1);
-  const quoteScore = clamp(engagement * 0.3 + (rng() - 0.5) * 0.08);
-  const quotedClickScore = clamp(0.2 + (rng() - 0.5) * 0.1);
+    ? clamp(jitter(0.08 + signal * 0.28 + vqvDurationBoost, rng), 0.08, 0.48)
+    : 0.006;
+  const shareScore = clamp(jitter(0.006 + signal * 0.092, rng), 0.006, 0.10);
+  const shareViaDmScore = clamp(jitter(0.003 + signal * 0.05, rng), 0.003, 0.055);
+  const shareViaCopyLinkScore = clamp(jitter(0.003 + signal * 0.045, rng), 0.003, 0.05);
+  const dwellScore = clamp(
+    jitter(0.10 + signal * 0.44 + Math.min(tweet.content.length / 600, 0.12), rng),
+    0.10,
+    0.68
+  );
+  const quoteScore = clamp(
+    jitter(0.003 + signal * 0.05 + (hasQuestion ? 0.007 : 0), rng),
+    0.003,
+    0.06
+  );
+  const quotedClickScore = clamp(jitter(0.04 + signal * 0.14, rng), 0.03, 0.22);
   const quotedVqvScore = tweet.hasMedia === 'video'
-    ? clamp(vqvScore * 0.45 + (rng() - 0.5) * 0.08)
-    : clamp(quoteScore * 0.18 + (rng() - 0.5) * 0.04);
-  const followAuthorScore = clamp(engagement * 0.15 + authorBoost * 0.5 + (rng() - 0.5) * 0.05);
-  const postUnexploredScore = clamp(0.55 - followerInfluence * 0.35 + (rng() - 0.5) * 0.2);
+    ? clamp(jitter(vqvScore * 0.38, rng), 0.02, 0.20)
+    : clamp(jitter(quoteScore * 0.22, rng), 0.002, 0.02);
+  const followAuthorScore = clamp(
+    jitter(0.002 + signal * 0.044 * (viewerBias?.isInNetwork ? 0.35 : 1), rng),
+    0.002,
+    0.05
+  );
+  const postUnexploredScore = clamp(jitter(0.58 - followerSignal * 0.46, rng), 0.08, 0.72);
 
-  const baseNegative = 0.05 - contentQuality * 0.5;
-  const notInterestedScore = clamp(baseNegative + (rng() - 0.5) * 0.05, 0, 0.3);
-  const blockAuthorScore = clamp(baseNegative * 0.3 + (rng() - 0.5) * 0.02, 0, 0.15);
-  const muteAuthorScore = clamp(baseNegative * 0.5 + (rng() - 0.5) * 0.03, 0, 0.2);
-  const reportScore = clamp(baseNegative * 0.2 + (rng() - 0.5) * 0.01, 0, 0.1);
-  const notDwelledScore = clamp(0.22 - dwellScore * 0.25 + (rng() - 0.5) * 0.08, 0, 0.35);
+  const negativeBase = clamp(
+    0.011 - contentQuality * 0.14 - authorAffinity * 0.007 - topicAffinity * 0.005 - (viewerBias?.isInNetwork ? 0.003 : 0),
+    0.002,
+    0.028
+  );
+  const notInterestedScore = clamp(jitter(negativeBase, rng), 0.002, 0.030);
+  const muteAuthorScore = clamp(jitter(negativeBase * 0.19, rng), 0.0004, 0.006);
+  const blockAuthorScore = clamp(jitter(negativeBase * 0.12, rng), 0.0002, 0.004);
+  const reportScore = clamp(jitter(negativeBase * 0.036, rng), 0.00005, 0.0012);
+  const notDwelledScore = clamp(jitter(0.38 - dwellScore * 0.42, rng), 0.06, 0.38);
 
   // Upstream scoring consumes these continuous outputs in seconds.
   const dwellTime = Math.max(
-    0.5,
-    tweet.content.length * 0.05 + (tweet.hasMedia !== 'none' ? 2 : 0) + rng()
+    0.8,
+    jitter(1.2 + tweet.content.length * 0.045 + (tweet.hasMedia !== 'none' ? 2.4 : 0) + signal * 2.5, rng)
   );
-  const clickDwellTime = Math.max(0.25, dwellTime * clickScore * (0.7 + rng() * 0.6));
-  // Drawn last so existing seeded fixture scores stay stable.
-  const grokAnalyzeScore = clamp(engagement * 0.18 + (rng() - 0.5) * 0.06);
-  // Completion is scored only for videos longer than the published 30 s gate.
+  const clickDwellTime = Math.max(0.3, jitter(dwellTime * clickScore * 1.15, rng));
+  const grokAnalyzeScore = clamp(jitter(0.008 + signal * 0.055, rng), 0.005, 0.075);
   const completionScore = tweet.hasMedia === 'video'
-    ? clamp(vqvScore * 0.7 + (rng() - 0.5) * 0.1)
+    ? clamp(jitter(0.08 + signal * 0.24 + vqvDurationBoost * 0.75, rng), 0.08, 0.42)
     : 0;
   // Home excursion heads are continuous seconds returned only for the home request.
   const homeVideoContinuationSecs = tweet.hasMedia === 'video'
-    ? dwellTime * videoOpenScore * (0.5 + rng())
+    ? dwellTime * videoOpenScore * (0.7 + rng() * 0.5)
     : 0;
-  const homeProfileVisitSecs = dwellTime * profileClickScore * (0.4 + rng() * 0.8);
+  const homeProfileVisitSecs = dwellTime * profileClickScore * (0.6 + rng() * 0.6);
 
   return {
     favoriteScore,
@@ -142,7 +210,7 @@ export function simulatePhoenixScores(tweet: TweetInput, seed?: number): Phoenix
     quotedVqvScore,
     followAuthorScore,
     postUnexploredScore,
-    postVideoScore: tweet.hasMedia === 'video' ? clamp(replyScore * 0.1) : 0,
+    postVideoScore: tweet.hasMedia === 'video' ? clamp(jitter(replyScore * 0.16, rng), 0.002, 0.025) : 0,
     grokAnalyzeScore,
     completionScore,
     notInterestedScore,
@@ -197,11 +265,20 @@ export function computeWeightedScore(
     (candidate.quotedVideoDurationMs ?? 0) > weights.minVideoDurationMs;
   const completionEligible =
     (candidate.videoDurationMs ?? 0) > weights.completionMinVideoDurationMs;
-  // Completion multiplies the video-continuation term, clamped to a probability.
   const completion = completionEligible && Number.isFinite(scores.completionScore)
     ? Math.min(Math.max(scores.completionScore ?? 0, 0), 1)
     : 0;
   const postUnexploredActive = !weights.postUnexploredInNetworkOnly || candidate.inNetwork;
+
+  const videoContinuationTerm = VALUE_MODEL_FIXED_WEIGHTS.videoContinuation > 0
+    ? apply(
+        (scores.videoOpenScore ?? 0) * (scores.homeVideoContinuationSecs ?? 0),
+        VALUE_MODEL_FIXED_WEIGHTS.videoContinuation
+      ) * (1 + weights.completionWeight * completion)
+    : 0;
+  const completionTerm = VALUE_MODEL_FIXED_WEIGHTS.videoContinuation === 0 && weights.completionWeight > 0
+    ? weights.completionWeight * completion
+    : 0;
 
   const terms: Array<[string, number]> = [
     ['favorite', apply(scores.favoriteScore, weights.favoriteWeight)],
@@ -222,10 +299,8 @@ export function computeWeightedScore(
     ['quoted_vqv', apply(scores.quotedVqvScore, quotedVqvEligible ? weights.quotedVqvWeight : 0)],
     ['dwell_time', apply(scores.dwellTime, weights.dwellTimeWeight)],
     ['click_dwell_time', apply(scores.clickDwellTime, weights.clickDwellTimeWeight)],
-    // Home excursion terms are fixed at weight 0.0 in Home Mixer; completion boosts continuation.
-    ['video_continuation',
-      apply((scores.videoOpenScore ?? 0) * (scores.homeVideoContinuationSecs ?? 0), VALUE_MODEL_FIXED_WEIGHTS.videoContinuation) *
-        (1 + weights.completionWeight * completion)],
+    ['video_continuation', videoContinuationTerm],
+    ['completion', completionTerm],
     ['profile_visit_secs',
       apply((scores.profileClickScore ?? 0) * (scores.homeProfileVisitSecs ?? 0), VALUE_MODEL_FIXED_WEIGHTS.profileVisitSecs)],
     ['follow_author', apply(scores.followAuthorScore, weights.followAuthorWeight)],
@@ -250,6 +325,9 @@ export function computeWeightedScore(
   const configuredPositiveWeightSum =
     weights.favoriteWeight +
     weights.replyWeight +
+    (bidirectionalBoostEligible
+      ? weights.bidirectionalFollowReplyWeightBoost + weights.bidirectionalFollowDwellWeightBoost
+      : 0) +
     weights.retweetWeight +
     weights.photoExpandWeight +
     weights.videoOpenWeight +
@@ -265,7 +343,12 @@ export function computeWeightedScore(
     weights.quotedClickWeight +
     weights.quotedVqvWeight +
     weights.followAuthorWeight +
-    weights.postUnexploredWeight + weights.postVideoWeight + weights.grokAnalyzeWeight;
+    weights.dwellTimeWeight +
+    weights.clickDwellTimeWeight +
+    weights.completionWeight +
+    weights.postUnexploredWeight +
+    weights.postVideoWeight +
+    weights.grokAnalyzeWeight;
   const configuredNegativeWeightSum = -(
     weights.notInterestedWeight +
     weights.blockAuthorWeight +
@@ -303,22 +386,84 @@ export function computeWeightedScore(
   };
 }
 
-// A synthetic UI summary, not an upstream ranking score or reach prediction.
-export function calculateHeatScore(scores: PhoenixScores): number {
-  const positiveSum =
-    scores.favoriteScore +
-    scores.retweetScore * 1.5 +
-    scores.replyScore * 0.8 +
-    scores.shareScore * 1.2 +
-    scores.followAuthorScore * 2 +
-    scores.vqvScore;
-  const negativePenalty =
-    scores.notInterestedScore * 2 +
-    scores.blockAuthorScore * 3 +
-    scores.muteAuthorScore * 2.5 +
-    scores.reportScore * 4 +
-    scores.notDwelledScore * 1.5;
-  return clamp((positiveSum - negativePenalty) / 7.5 * 100, 0, 100);
+function buildSyntheticCandidate(
+  scores: PhoenixScores,
+  tweetMeta?: HeatTweetMeta
+): TweetCandidate {
+  return {
+    id: 'synthetic-analyzer-candidate',
+    content: '',
+    authorId: 'synthetic-author',
+    authorName: 'Synthetic',
+    authorFollowers: tweetMeta?.followerCount ?? 1_000,
+    authorVerified: tweetMeta?.authorType === 'verified' || tweetMeta?.authorType === 'influencer',
+    hasImage: tweetMeta?.hasMedia === 'image',
+    hasVideo: tweetMeta?.hasMedia === 'video',
+    videoDurationMs: tweetMeta?.videoDurationMs ?? (tweetMeta?.hasMedia === 'video' ? 45_000 : undefined),
+    createdAt: 0,
+    isRetweet: false,
+    inNetwork: tweetMeta?.inNetwork ?? true,
+    isMutualFollowAuthor: tweetMeta?.isMutualFollowAuthor ?? false,
+    phoenixScores: scores,
+    filtered: false,
+  };
+}
+
+function mapWeightedBreakdownToHeat(
+  breakdown: WeightedScoreBreakdown,
+  weights: WeightConfig
+): number {
+  const offset = Math.max(weights.negativeScoresOffset, 0);
+  const centeredSignal = breakdown.score > offset
+    ? breakdown.score - offset
+    : breakdown.combined;
+  const logistic = 100 / (1 + Math.exp(-(centeredSignal - (offset + 1.15)) / 1.45));
+  return clamp(Math.round(logistic * 10) / 10, 0, 100);
+}
+
+export function calculateHeatScore(
+  scores: PhoenixScores,
+  weights?: WeightConfig,
+  tweetMeta?: HeatTweetMeta
+): number {
+  const activeWeights = weights ?? UPSTREAM_DEFAULT_WEIGHTS;
+  const candidate = buildSyntheticCandidate(scores, tweetMeta);
+  const breakdown = computeWeightedScore(candidate, activeWeights, 1_000);
+  return mapWeightedBreakdownToHeat(breakdown, activeWeights);
+}
+
+export function analyzeTweetWithWeights(
+  input: TweetInput,
+  weights?: WeightConfig,
+  viewerFollowerCount = 1_000
+): {
+  phoenixScores: PhoenixScores;
+  heatScore: number;
+  weightedScore: number;
+  weightedBreakdown: NonNullable<AnalysisResult['weightedBreakdown']>;
+} {
+  const activeWeights = weights ?? UPSTREAM_DEFAULT_WEIGHTS;
+  const phoenixScores = simulatePhoenixScores(input);
+  const candidate = buildSyntheticCandidate(phoenixScores, {
+    hasMedia: input.hasMedia,
+    videoDurationMs: input.videoDurationMs,
+    followerCount: input.followerCount,
+    authorType: input.authorType,
+  });
+  const breakdown = computeWeightedScore(candidate, activeWeights, viewerFollowerCount);
+  const heatScore = mapWeightedBreakdownToHeat(breakdown, activeWeights);
+  return {
+    phoenixScores,
+    heatScore,
+    weightedScore: breakdown.score,
+    weightedBreakdown: {
+      positive: breakdown.positive,
+      negative: breakdown.negative,
+      combined: breakdown.combined,
+      score: breakdown.score,
+      topHeads: breakdown.topHeads,
+    },
+  };
 }
 
 export function getHeatLevel(score: number): {

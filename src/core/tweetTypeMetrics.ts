@@ -1,5 +1,4 @@
 import type { FilterContext, TweetCandidate } from '@/core/types';
-import { hydrateServedTweetIds } from '@/core/servedHistory';
 import { extractTimestampFromSnowflake } from '@/utils/snowflake';
 
 export const TWEET_TYPE_BITS = {
@@ -64,7 +63,8 @@ function bitsetToBytes(bits: ReadonlySet<number>): number[] {
 
 export function createTweetTypeMetrics(
   candidate: TweetCandidate,
-  context: FilterContext
+  context: FilterContext,
+  candidateCount = 0
 ): number[] {
   const bits = new Set<number>([TWEET_TYPE_BITS.anyCandidate]);
   if (candidate.originalTweetId) bits.add(TWEET_TYPE_BITS.retweet);
@@ -74,7 +74,7 @@ export function createTweetTypeMetrics(
     bits.add(TWEET_TYPE_BITS.fullScoringSucceeded);
   }
   if (candidate.ancestors?.length) bits.add(TWEET_TYPE_BITS.hasAncestors);
-  if (candidate.inNetwork !== false) bits.add(TWEET_TYPE_BITS.inNetwork);
+  if (candidate.inNetwork === true) bits.add(TWEET_TYPE_BITS.inNetwork);
   if (candidate.authorFollowers !== undefined) {
     setFollowerBit(bits, Math.trunc(candidate.authorFollowers) >>> 0);
   }
@@ -89,7 +89,7 @@ export function createTweetTypeMetrics(
   }
   setAgeBits(bits, candidate.id, context.currentTime);
 
-  const servedSize = hydrateServedTweetIds(context).length;
+  const servedSize = Math.max(0, candidateCount);
   if (servedSize === 0) bits.add(TWEET_TYPE_BITS.emptyRequest);
   if (servedSize < 3) bits.add(TWEET_TYPE_BITS.nearEmpty);
   if (servedSize < 20) bits.add(TWEET_TYPE_BITS.servedSizeLessThan20);

@@ -124,10 +124,15 @@ export type BrandSafetyVerdict =
 
 export interface AdFixture {
   id: string;
+  authorId?: string;
   insertPosition: number;
   brandSafetyRisk: 'unknown' | 'low' | 'ias' | 'high';
   handles: string[];
   keywords: string[];
+  title?: string;
+  titleZh?: string;
+  description?: string;
+  descriptionZh?: string;
 }
 
 export interface ServedHistoryEntry {
@@ -153,11 +158,14 @@ export interface TweetInput {
 export interface TweetCandidate {
   id: string;
   content: string;
+  contentZh?: string;
   authorId: string;
   authorName: string;
+  authorNameZh?: string;
   authorFollowers?: number;
   authorVerified: boolean;
   authorAvatar?: string;
+  isCustom?: boolean;
 
   // Media
   hasImage: boolean;
@@ -207,6 +215,7 @@ export interface TweetCandidate {
   isMutualFollowAuthor?: boolean;
   authorFollowsViewer?: boolean;
   nsfwAuthor?: boolean;
+  softNsfw?: boolean;
   brandSafetyVerdict?: BrandSafetyVerdict;
   safetyLabels?: string[];
   visibilityFeatures?: VisibilityFeatures;
@@ -232,12 +241,14 @@ export interface TweetCandidate {
   finalScore?: number;
   coldStartBoosted?: boolean;
   vmRankerSelected?: boolean;
+  dppRank?: number;
   slateContext?: SlateContext;
 
   // Filter status
   filtered: boolean;
   filteredBy?: string;
   filterReason?: string;
+  filterReasonZh?: string;
 }
 
 // Weight configuration
@@ -275,21 +286,13 @@ export interface WeightConfig {
   notDwelledWeight: number;
   dwellTimeWeight: number;
   clickDwellTimeWeight: number;
-  activeSecs5mResidualNormWeight?: number;
 
   // Weighted scorer controls
   minVideoDurationMs: number;
   completionMinVideoDurationMs: number;
   enableQuotedVqvDurationCheck: boolean;
   negativeScoresOffset: number;
-  enableMultiplicativePostUnexplored?: boolean;
-  multiplicativePostUnexploredAlpha?: number;
   postUnexploredInNetworkOnly: boolean;
-  enableClickDwellLowFavRatePenalty?: boolean;
-  clickDwellLowFavRatePenaltyBaseline?: number;
-  clickDwellLowFavRatePenaltyAlpha?: number;
-  clickDwellLowFavRatePenaltyFloor?: number;
-  clickDwellLowFavRatePenaltyCap?: number;
 
   // Diversity parameters
   enableAuthorDiversity: boolean;
@@ -372,6 +375,28 @@ export interface FilterContext {
   viewerCountryCode?: string;
   ipAddress?: string;
   viewerAllowsSensitiveMedia: boolean;
+  viewerNsfwConsumption?: 'non_consumer' | 'some_consumer' | 'heavy_consumer';
+}
+
+export interface ViewerProfile {
+  followedAuthorIds: string[];
+  blockedUsers: string[];
+  mutedUsers: string[];
+  mutedKeywords: string[];
+  understoodLanguages: string[];
+  viewerCountryCode: string;
+  viewerAllowsSensitiveMedia: boolean;
+  viewerNsfwConsumption: 'non_consumer' | 'some_consumer' | 'heavy_consumer';
+  viewerFollowerCount: number;
+  userAccountAgeSeconds: number;
+  excludeVideos: boolean;
+  topicIds: string[];
+  likedTweetIds: string[];
+  notInterestedTweetIds: string[];
+  likedAuthorIds: string[];
+  notInterestedAuthorIds: string[];
+  likedTopicIds: string[];
+  notInterestedTopicIds: string[];
 }
 
 // Filter configuration
@@ -394,6 +419,13 @@ export interface FilterResult {
   passedCandidates: TweetCandidate[];
 }
 
+export type PipelineStageGroup =
+  | 'retrieval'
+  | 'filtering'
+  | 'scoring'
+  | 'reranking'
+  | 'blending';
+
 // Pipeline step
 export interface PipelineStep {
   id: string;
@@ -411,6 +443,9 @@ export interface PipelineStep {
     | 'blender'
     | 'side_effect'
     | 'ranker';
+  stageGroup?: PipelineStageGroup;
+  isNoOp?: boolean;
+  disabledByDefault?: boolean;
   inputCount: number;
   outputCount: number;
   details?: FilterResult | ScorerResult | FeedBlendResult | SideEffectResult;
@@ -483,6 +518,14 @@ export interface FeedBlendResult {
 export interface AnalysisResult {
   phoenixScores: PhoenixScores;
   heatScore: number;
+  weightedScore?: number;
+  weightedBreakdown?: {
+    positive: number;
+    negative: number;
+    combined: number;
+    score: number;
+    topHeads: HeadContribution[];
+  };
   suggestions: Suggestion[];
   filterRisks: FilterRisk[];
 }

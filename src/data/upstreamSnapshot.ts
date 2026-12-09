@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: 'e19d150d054046b0df526ebd21ac50d818167626',
-  shortCommit: 'e19d150',
-  releasedAt: '2026-12-05',
-  paramsSyncedAt: '2026-12-04T16:00:31Z',
+  commit: 'c0101e4d732a6dd950a7eddcb428405a01565365',
+  shortCommit: 'c0101e4',
+  releasedAt: '2026-12-08',
+  paramsSyncedAt: '2026-12-07T16:00:33Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -34,82 +34,6 @@ export const SOURCE_DEFAULTS = {
   cachedPosts: { enabled: true, maxResults: 750 },
 } as const;
 
-/** Switches that stay off at the pinned commit. */
-export const DISABLED_FEATURE_DEFAULTS = {
-  underTheHood: false,
-  underTheHoodFrame: false,
-  underTheHoodSetting: false,
-  // Viewer trace limit gate; needs the master switch above.
-  underTheHoodLimit: false,
-  grokbotSuggestedTasksFrame: false,
-  // Fatigue window in hours; the frame switch above stays off.
-  grokbotSuggestedTasksFatigueHours: 6,
-  // Served and dismissed frames are persisted under these Strato keys.
-  grokbotSuggestedTasksServedKey: 'home.grokbot_suggested_tasks.served',
-  grokbotSuggestedTasksDismissalKey: 'home.grokbot_suggested_tasks',
-  // Black Friday frame replaces suggested tasks when on; both stay off.
-  grokbotBlackFridayFrame: false,
-  grokbotBlackFridayFatigueHours: 6,
-  grokbotBlackFridayServedKey: 'home.grokbot_black_friday.served',
-  grokbotBlackFridayDismissalKey: 'home.grokbot_black_friday',
-} as const;
-
-/** VMRanker post-topic inputs added in the 2026-11-10 sync. The switch stays off. */
-export const POST_TOPICS_DEFAULTS = {
-  sendPostTopics: false,
-  maxCandidates: 200,
-  timeoutMs: 80,
-  // Recent views feed the same experiment payload.
-  recentViewsRows: 64,
-  recentViewsSequenceLength: 256,
-} as const;
-
-/**
- * VMRanker DPP history and ordering at the pinned commit.
- * For You history sending is off; the 50-item cap applies only when enabled.
- * The sliding window stays off because its size is 0; half distance and SID
- * lambda apply only after a non-zero window is configured.
- */
-export const VM_RANKER_DPP_DEFAULTS = {
-  sendDppHistory: false,
-  historyMaxItems: 50,
-  greedyOrder: false,
-  window: 0,
-  windowHalfDistance: 2.5,
-  windowSidLambda: 0.5,
-} as const;
-
-/**
- * vm-ranker/params.rs defaults. Cached weighted scores skip head recomputation
- * and user debiasing unless the request asks for top heads.
- */
-export const VM_RANKER_SERVICE_DEFAULTS = {
-  computeValueModel: true,
-  userDebias: true,
-  videoContinuationWeight: 0.005,
-  profileVisitSecsWeight: 0.01,
-  postUnexploredIncludeOutOfNetwork: true,
-} as const;
-
-/** VMRanker safety labels added in the 2026-11-19 sync; negative sentiment joined in the 2026-12-02 sync. */
-export const VM_RANKER_ENGAGEMENT_DEFAULTS = {
-  sendEngagementIneligible: true,
-  maxCandidates: 200,
-  // Flagged candidates lose reply/share/click heads before ranker scoring.
-  excludeIneligibleHeads: true,
-  // Ranker-side demotion and content-dedup payloads stay off.
-  negativityDemotion: false,
-  sendContentDedupInputs: false,
-} as const;
-
-/** Value-model mode added in the 2026-11-17 upstream commit. Defaults keep the weighted path. */
-export const VALUE_MODEL_DEFAULTS = {
-  mode: 'weighted',
-  notDwelledPowerExponent: 0,
-  notDwelledPowerOffset: 0,
-  multiplicativeVmEngageBias: 0,
-} as const;
-
 /** CachedPostsQueryHydrator switches to the cached path at this many non-carousel-only posts. */
 export const CACHED_POSTS_MIN_COUNT = 500;
 
@@ -124,12 +48,11 @@ export const HYDRATOR_DEFAULTS = {
   inferredGender: true,
   immersiveScoringSequence: false,
   recentSearchQueries: false,
-  recentViews: POST_TOPICS_DEFAULTS.sendPostTopics,
+  recentViews: false,
   postEngagers: false,
   phoenixReplyAncestors: false,
   newUserSoftNsfw: false,
-  // SoftNsfwLabelHydrator also serves this filter when it is on.
-  nonNsfwConsumerSoftNsfw: false,
+  nonNsfwConsumerSoftNsfw: true,
   bidirectionalFollow: true,
   allAuthorFollow: true,
   engagementCounts: true,
@@ -156,7 +79,7 @@ export const FILTER_DEFAULTS = {
   zeroFavCodivert: false,
   favHoldout: false,
   newUserSoftNsfw: false,
-  nonNsfwConsumerSoftNsfw: false,
+  nonNsfwConsumerSoftNsfw: true,
   newUserMinEngagement: {
     enabled: false,
     // Explicit conditions replace the legacy metric/mode/threshold below when non-empty.
@@ -192,8 +115,7 @@ export const BLENDING_DEFAULTS = {
   enableJetfuelFrames: false,
   enableFeedSurvey: false,
   enableAdAdjacentServedFilter: false,
-  // Drops ads whose author also appears in the page's organic posts.
-  organicSameAuthorAdFilter: false,
+  organicSameAuthorAdFilter: true,
 } as const;
 
 export const ADS_DEFAULTS = {
@@ -201,93 +123,16 @@ export const ADS_DEFAULTS = {
   brandSafetyVerdictV2: false,
   // Cache-write TTL only. The simulator records the value and writes no Redis cache.
   historyCacheTtlSecs: 300,
-  // Per-activity-state ad-load thinning stays off while both lists are empty.
-  userStateKeepPct: [] as readonly number[],
-  userStateSpacing: [] as readonly number[],
-  // Page-score ad-load tiers also stay off while both lists are empty.
-  pageScoreKeepPct: [] as readonly number[],
-  pageScoreSpacing: [] as readonly number[],
-  pageScoreLowThreshold: 0,
-  pageScoreHighThreshold: 0,
-  pageScoreTopK: 20,
-  // Even spread needs a non-empty keep list to change the slot layout.
-  userLoadEvenSpread: false,
-  // Ads-only timelines stay off for every viewer.
-  enableAdsOnlyTimeline: false,
-  adsOnlyTimelineViewerIds: [] as readonly number[],
-} as const;
-
-/**
- * Teacher-score side effect enabled at the pinned commit.
- * It reuses served posts' Phoenix scores and writes external caches only.
- * Cached-post pages append to the existing request entry instead of writing a new one.
- */
-export const TEACHER_SCORE_DEFAULTS = {
-  enabled: true,
-  actionIndices: [
-    1, 4, 5, 6, 11, 12, 13, 14, 16, 17, 21, 23, 25, 29, 30,
-    32, 33, 37, 38, 39, 59,
-  ] as readonly number[],
-  ttlSeconds: 10800,
-} as const;
-
-/** Followed-user payloads. Cache and ranker sizes stay zero; only shadow traffic is sized. */
-export const PHOENIX_FOLLOWED_USERS_DEFAULTS = {
-  requestCacheSize: 0,
-  rankerSize: 0,
-  shadowClusterSizes: ['Experiment7Fou:768'] as readonly string[],
-} as const;
-
-/** VMRanker class-factor overrides. Negative values leave the factor unset. */
-export const CLASS_FACTOR_DEFAULTS = {
-  oonEngagementWeightFactor: -1,
-  oonDwellTimeWeightFactor: -1,
-  inNetworkEngagementWeightFactor: -1,
-  inNetworkDwellTimeWeightFactor: -1,
 } as const;
 
 export const VIDEO_CAROUSEL_DEFAULTS = {
   enabled: false,
-  ctrModel: false,
-  // The model is named upstream but stays unused while the carousel and CTR switch are off.
-  ctrModelName: 'lr_v8_search_video_1_2026-11-03_no_high_risk',
   seenFilter: true,
-  videoContinuationWeight: 0,
-  // New header icon and not-interested weight stay off in the published defaults.
-  headerIcon: false,
-  notInterestedWeight: 0,
   highRiskFilter: true,
   mediumRiskFilter: true,
-  // Removes carousel videos from the feed only when switched on.
-  takeFromFeed: false,
-  // The separate MoE carousel source stays off; Phoenix MoE is also off.
-  moeSource: false,
-  // Restricting the carousel to MoE candidates needs the carousel itself on.
-  moeOnly: false,
-  // Popular-video candidates and their popular-only restriction stay off.
   popularVideoSource: SOURCE_DEFAULTS.popularVideo.enabled,
-  popularOnly: false,
-  // "See less often" hides the carousel for this many hours after a tap.
-  seeLessOften: false,
-  seeLessOftenHideHours: 72,
-  // Backoff needs a non-zero ignored count; it stays inert while the count is 0.
-  backoffIgnoredCount: 0,
-  backoffMinutes: 240,
-  backoffViewsSinceMs: 0,
-  // Carousel value model stays off; the weights apply only when switched on.
-  valueModelWeight: 0,
-  valueModelNotDwelledPowerExponent: -0.5,
-  valueModelNotDwelledPowerOffset: 0.11,
-  valueModelEngageBias: 0.1,
-  valueModelDwellTimeWeight: 0.03,
-  valueModelVideoContinuationWeight: 0.018,
-  embeddingVersion: 'v8_search_1',
-  fatigueMinutes: 60,
   position: 6,
-  immersiveVqvWeight: 0,
-  openTimesImmersiveDwellWeight: 0,
-  weightedScoreWeight: 0,
-  // Also caps cached carousel-only posts, which do not use the feed cache slots.
+  fatigueMinutes: 60,
   extraCandidates: 30,
 } as const;
 
@@ -370,10 +215,11 @@ export const RANKING_DEFAULTS = {
   topicDppEnabled: false,
   pageDecodeRerank: false,
   pageRlExploration: false,
-  // Phoenix-side VMRanker ranking stays off; eta and prior tau apply only when it runs.
   rankerVmRank: false,
   rankerVmRankEta: 0,
   rankerVmRankPriorTau: 0.2,
+  cachedCritic: false,
+  cachedCriticTopK: 300,
   // Only these Phoenix continuous outputs cross to VMRanker.
   vmRankerContinuousIndices: [] as readonly number[],
   homeExcursionScores: true,

@@ -11,10 +11,11 @@ export function generateSnowflakeId(timestamp?: number, lowerBitsSeed?: number):
   const elapsed = ts - TWITTER_EPOCH;
 
   // The lower 22 bits do not affect timestamp extraction. A supplied seed keeps fixtures reproducible.
+  const safeSeed = lowerBitsSeed === undefined ? undefined : Math.floor(Math.abs(lowerBitsSeed));
   const lowerBits = BigInt(
-    lowerBitsSeed === undefined
+    safeSeed === undefined
       ? Math.floor(Math.random() * 2 ** 22)
-      : Math.abs(lowerBitsSeed) % 2 ** 22
+      : safeSeed % 2 ** 22
   );
   const snowflake = (elapsed << 22n) | lowerBits;
 

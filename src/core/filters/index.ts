@@ -10,48 +10,194 @@ import { containsKeywordSequence, tokenizePostText } from '@/utils/textTokens';
 import { CACHED_POSTS_MIN_COUNT, FILTER_DEFAULTS } from '@/data/upstreamSnapshot';
 import { hydrateServedTweetIds } from '@/core/servedHistory';
 
-export const PRE_SCORING_FILTERS: FilterConfig[] = [
-  ['drop_duplicates', 'DropDuplicatesFilter', '重复帖子过滤器'],
-  ['core_data_hydration', 'CoreDataHydrationFilter', '核心数据补全过滤器'],
-  ['age', 'AgeFilter', '时效过滤器'],
-  ['self_tweet', 'SelfTweetFilter', '自己帖子过滤器'],
-  ['oon_retweet_reply', 'OONRetweetReplyFilter', '关注外转帖回复过滤器'],
-  ['oon_nsfw_simclusters', 'OONNsfwSimclustersFilter', 'SimClusters 敏感内容过滤器'],
-  ['retweet_deduplication', 'RetweetDeduplicationFilter', '转帖去重过滤器'],
-  ['ineligible_subscription', 'IneligibleSubscriptionFilter', '订阅资格过滤器'],
-  ['previously_seen_posts', 'PreviouslySeenPostsFilter', '已看内容过滤器'],
-  ['previously_seen_posts_backup', 'PreviouslySeenPostsBackupFilter', '已曝光内容备用过滤器'],
-  ['previously_served_posts', 'PreviouslyServedPostsFilter', '已下发内容过滤器'],
-  ['muted_keyword', 'ViewerMutedKeywordFilter', '查看者静音关键词过滤器'],
-  ['author_socialgraph', 'AuthorSocialgraphFilter', '作者社交图过滤器'],
-  ['video', 'VideoFilter', '视频过滤器'],
-  ['topic_ids', 'TopicIdsFilter', '话题过滤器'],
-  ['new_user_min_engagement', 'NewUserMinEngagementFilter', '新用户最低互动过滤器'],
-  ['inventory_holdout', 'InventoryHoldoutFilter', '库存留出过滤器'],
-  ['fair_share_ranking', 'FairShareRankingFilter', '来源比例评分预算过滤器'],
-].map(([id, name, nameZh]) => ({
-  id,
-  name,
-  nameZh,
-  description: `Apply ${name}`,
-  descriptionZh: `执行 ${nameZh}`,
-  enabled: true,
-}));
+type FilterTuple = readonly [
+  id: string,
+  name: string,
+  nameZh: string,
+  description: string,
+  descriptionZh: string,
+];
 
-export const POST_SELECTION_FILTERS: FilterConfig[] = [
-  ['vf', 'VFFilter', '可见性过滤器'],
-  ['ancillary_vf', 'AncillaryVFFilter', '附属内容可见性过滤器'],
-  ['ancestor_video', 'AncestorVideoFilter', '祖先帖子视频过滤器'],
-  ['dedup_conversation', 'DedupConversationFilter', '对话去重过滤器'],
-].map(([id, name, nameZh]) => ({
-  id,
-  name,
-  nameZh,
-  description: `Apply ${name}`,
-  descriptionZh: `执行 ${nameZh}`,
-  enabled: true,
-}));
+const PRE_SCORING_SPECS: readonly FilterTuple[] = [
+  [
+    'drop_duplicates',
+    'DropDuplicatesFilter',
+    '重复帖子过滤器',
+    'Deduplicate candidates with identical tweet IDs across retrieval sources while merging provenance.',
+    '去除不同召回来源中重复的帖子 ID，并合并保留其召回来源标记。',
+  ],
+  [
+    'core_data_hydration',
+    'CoreDataHydrationFilter',
+    '核心数据补全过滤器',
+    'Drop candidates missing a valid non-zero authorId after core hydration.',
+    '过滤在核心数据补全后仍缺少有效非零作者 ID 的候选帖子。',
+  ],
+  [
+    'non_nsfw_consumer_soft_nsfw',
+    'NonNsfwConsumerSoftNsfwFilter',
+    '非敏感内容消费者软 NSFW 过滤器',
+    'Drop out-of-network SOFT_NSFW posts when the viewer is not an NSFW consumer (skipped on In-Network and topic requests).',
+    '当查看者非 NSFW 消费用户时，过滤关注外带 SOFT_NSFW 标签的帖子（仅关注内或话题请求跳过）。',
+  ],
+  [
+    'age',
+    'AgeFilter',
+    '时效过滤器',
+    'Drop posts older than maxTweetAgeHours (default 48h) or with invalid Snowflake timestamps.',
+    '过滤超过 maxTweetAgeHours（默认 48 小时）或 Snowflake 时间戳无效的帖子。',
+  ],
+  [
+    'self_tweet',
+    'SelfTweetFilter',
+    '自己帖子过滤器',
+    'Drop posts authored by the current viewer (authorId === currentUserId).',
+    '过滤当前查看者自己发布的帖子（authorId === currentUserId）。',
+  ],
+  [
+    'oon_retweet_reply',
+    'OONRetweetReplyFilter',
+    '关注外转帖回复过滤器',
+    'Drop out-of-network replies and reposts, as well as orphan replies missing ancestor IDs.',
+    '过滤关注外回复和转帖，以及缺少祖先链路信息的孤立回复。',
+  ],
+  [
+    'oon_nsfw_simclusters',
+    'OONNsfwSimclustersFilter',
+    'SimClusters 敏感内容过滤器',
+    'Drop out-of-network candidates retrieved via SimclustersSource whose author is flagged nsfwAuthor.',
+    '过滤来自 SimclustersSource 且作者标记为 nsfwAuthor 的关注外帖子。',
+  ],
+  [
+    'retweet_deduplication',
+    'RetweetDeduplicationFilter',
+    '转帖去重过滤器',
+    'Deduplicate multiple reposts pointing to the same originalTweetId while merging retrieval sources.',
+    '对指向同一原帖的多条转帖去重，并合并其召回来源。',
+  ],
+  [
+    'ineligible_subscription',
+    'IneligibleSubscriptionFilter',
+    '订阅资格过滤器',
+    'Drop subscriber-only posts unless the viewer is subscribed to subscriptionAuthorId.',
+    '过滤查看者未订阅作者的订阅专属帖子。',
+  ],
+  [
+    'previously_seen_posts',
+    'PreviouslySeenPostsFilter',
+    '已看内容过滤器',
+    'Drop posts whose ID, originalTweetId, or parent ID matches seenTweetIds or the impression Bloom filter.',
+    '过滤帖子 ID、原帖 ID 或父帖 ID 已存在于已看列表或曝光布隆过滤器中的内容。',
+  ],
+  [
+    'previously_seen_posts_backup',
+    'PreviouslySeenPostsBackupFilter',
+    '已曝光内容备用过滤器',
+    'Drop posts whose ID or related IDs match the fallback impressedTweetIds list.',
+    '使用备用已曝光帖子 ID 列表过滤近期已展示过的帖子。',
+  ],
+  [
+    'previously_served_posts',
+    'PreviouslyServedPostsFilter',
+    '已下发内容过滤器',
+    'Drop posts served in recent servedHistory (within 10 minutes, up to 100 IDs, excluding video carousels).',
+    '过滤最近 10 分钟内已下发历史（最多 100 条 ID，不含视频轮播）中的帖子。',
+  ],
+  [
+    'muted_keyword',
+    'ViewerMutedKeywordFilter',
+    '查看者静音关键词过滤器',
+    'Drop posts matching any mutedKeywords phrase (exact token-sequence match for Latin words, substring match for CJK).',
+    '过滤命中静音关键词的帖子（英文按词序匹配，中日韩字符按子串匹配）。',
+  ],
+  [
+    'author_socialgraph',
+    'AuthorSocialgraphFilter',
+    '作者社交图过滤器',
+    'Drop posts from blocked or muted authors, blocked quoted/reposted authors, or authors who block the viewer.',
+    '过滤已屏蔽或静音作者、被屏蔽的原帖/引用作者，以及反向屏蔽查看者的帖子。',
+  ],
+  [
+    'video',
+    'VideoFilter',
+    '视频过滤器',
+    'When excludeVideos is enabled, drop posts containing direct or quoted video media.',
+    '当启用 excludeVideos 时，过滤正文或引用内容包含视频的帖子。',
+  ],
+  [
+    'topic_ids',
+    'TopicIdsFilter',
+    '话题过滤器',
+    'Enforce requested topicIds inclusion and excludedTopicIds exclusion rules using topic and supertopic mappings.',
+    '根据请求话题与屏蔽话题列表及超话题映射关系过滤候选帖子。',
+  ],
+  [
+    'new_user_min_engagement',
+    'NewUserMinEngagementFilter',
+    '新用户最低互动过滤器',
+    'For new or resurrected accounts inside the configured age window, drop out-of-network posts below the minimum engagement threshold.',
+    '对处于新用户或回流窗口期内的账号，过滤互动量低于最小阈值的关注外帖子。',
+  ],
+  [
+    'inventory_holdout',
+    'InventoryHoldoutFilter',
+    '库存留出过滤器',
+    'Deterministically hold out configured percentages of originals, replies, or reposts using u64 hash bucketing.',
+    '通过 u64 哈希分桶，按配置比例留出指定百分比的原创、回复或转帖。',
+  ],
+  [
+    'fair_share_ranking',
+    'FairShareRankingFilter',
+    '来源比例评分预算过滤器',
+    'Cap candidates at the 2,800-post scoring budget using largest-remainder proportional allocation across sources.',
+    '当候选超过 2,800 条评分预算时，按各召回来源占比以最大余数法截断。',
+  ],
+];
 
+const POST_SELECTION_SPECS: readonly FilterTuple[] = [
+  [
+    'vf',
+    'VFFilter',
+    '可见性过滤器',
+    'Drop candidates whose VFCandidateHydrator visibility verdict is drop (safety labels, account state, geo, takedown, or NSFW policy).',
+    '过滤可见性规则判定为 drop 的帖子（含安全标签、账号状态、地区屏蔽与合规限制）。',
+  ],
+  [
+    'ancillary_vf',
+    'AncillaryVFFilter',
+    '附属内容可见性过滤器',
+    'Drop replies, quotes, or reposts whose ancestor, quoted post, or original post fails visibility rules.',
+    '过滤祖先帖、引用帖或原帖未通过可见性检查的衍生帖子。',
+  ],
+  [
+    'ancestor_video',
+    'AncestorVideoFilter',
+    '祖先帖子视频过滤器',
+    'When excludeVideos is enabled, drop replies whose displayed ancestor posts contain video.',
+    '当启用 excludeVideos 时，过滤祖先帖子中包含视频的回复。',
+  ],
+  [
+    'dedup_conversation',
+    'DedupConversationFilter',
+    '对话去重过滤器',
+    'Keep only the highest-scoring post per conversation thread root (earliest ancestor or originalTweetId).',
+    '同一对话线程仅保留最终得分最高的一条帖子。',
+  ],
+];
+
+function toFilterConfigs(specs: readonly FilterTuple[]): FilterConfig[] {
+  return specs.map(([id, name, nameZh, description, descriptionZh]) => ({
+    id,
+    name,
+    nameZh,
+    description,
+    descriptionZh,
+    enabled: true,
+  }));
+}
+
+export const PRE_SCORING_FILTERS: FilterConfig[] = toFilterConfigs(PRE_SCORING_SPECS);
+export const POST_SELECTION_FILTERS: FilterConfig[] = toFilterConfigs(POST_SELECTION_SPECS);
 export const FILTERS = [...PRE_SCORING_FILTERS, ...POST_SELECTION_FILTERS];
 
 function getFilterConfig(filterId: string): FilterConfig | undefined {
@@ -75,6 +221,7 @@ function markFiltered(candidate: TweetCandidate, filter: FilterConfig): TweetCan
     filtered: true,
     filteredBy: filter.id,
     filterReason: filter.description,
+    filterReasonZh: filter.descriptionZh,
   };
 }
 
@@ -291,9 +438,12 @@ function runDedup(
     }
   }
   return {
-    filterId: filter.id, filterName: filter.name,
-    inputCount: candidates.length, outputCount: kept.size,
-    passedCandidates: [...kept.values()], filteredCandidates: removed,
+    filterId: filter.id,
+    filterName: filter.name,
+    inputCount: candidates.length,
+    outputCount: kept.size,
+    passedCandidates: [...kept.values()],
+    filteredCandidates: removed,
   };
 }
 
@@ -326,10 +476,11 @@ function runFairShare(candidates: TweetCandidate[], filter: FilterConfig, contex
 export function runFilter(
   filterId: string,
   candidates: TweetCandidate[],
-  context: FilterContext
+  context: FilterContext,
+  enabledFilters?: readonly string[]
 ): FilterResult {
   const filter = getFilterConfig(filterId);
-  if (!filter?.enabled) {
+  if (!filter?.enabled || (enabledFilters && !enabledFilters.includes(filterId))) {
     const fallback: FilterConfig = filter || {
       id: filterId,
       name: filterId,
@@ -343,9 +494,7 @@ export function runFilter(
 
   if (filterId === 'dedup_conversation') return runConversationDedup(candidates, filter);
   if (filterId === 'fair_share_ranking') return runFairShare(candidates, filter, context);
-  const mutedTokenSequences = context.mutedKeywords
-    .map(tokenizePostText)
-    .filter((tokens) => tokens.length > 0);
+  const mutedKeywords = context.mutedKeywords.filter((kw) => kw.trim().length > 0);
   const seenIds = new Set([...context.seenTweetIds, ...context.bloomSeenTweetIds]);
   const impressedIds = new Set(context.impressedTweetIds);
   const servedIds = new Set(hydrateServedTweetIds(context));
@@ -357,6 +506,17 @@ export function runFilter(
       return runPredicateFilter(candidates, filter, (candidate) =>
         Boolean(candidate.authorId.trim()) && candidate.authorId !== '0'
       );
+    case 'non_nsfw_consumer_soft_nsfw': {
+      const enabled = FILTER_DEFAULTS.nonNsfwConsumerSoftNsfw &&
+        !context.inNetworkOnly &&
+        context.topicIds.length === 0 &&
+        context.viewerNsfwConsumption !== 'some_consumer' &&
+        context.viewerNsfwConsumption !== 'heavy_consumer';
+      if (!enabled) return unchanged(filter, candidates);
+      return runPredicateFilter(candidates, filter, (candidate) =>
+        !(candidate.inNetwork === false && candidate.softNsfw === true)
+      );
+    }
     case 'age':
       return runPredicateFilter(candidates, filter, (candidate) => {
         try {
@@ -405,14 +565,22 @@ export function runFilter(
       return runPredicateFilter(candidates, filter, (candidate) =>
         !relatedPostIds(candidate).some((id) => servedIds.has(id))
       );
-    case 'muted_keyword':
-      if (!mutedTokenSequences.length) return unchanged(filter, candidates);
+    case 'muted_keyword': {
+      if (!mutedKeywords.length) return unchanged(filter, candidates);
+      const preparedKeywords = mutedKeywords.map((raw) => ({
+        raw,
+        tokens: tokenizePostText(raw),
+      }));
       return runPredicateFilter(candidates, filter, (candidate) => {
         const contentTokens = tokenizePostText(candidate.content);
-        return !mutedTokenSequences.some((mutedTokens) =>
-          containsKeywordSequence(contentTokens, mutedTokens)
+        const zhText = candidate.contentZh || '';
+        return !preparedKeywords.some(({ raw, tokens }) =>
+          containsKeywordSequence(candidate.content, raw) ||
+          containsKeywordSequence(contentTokens, tokens) ||
+          (zhText ? containsKeywordSequence(zhText, raw) : false)
         );
       });
+    }
     case 'author_socialgraph':
       return runPredicateFilter(candidates, filter, (candidate) =>
         !context.blockedUsers.includes(candidate.authorId) &&
