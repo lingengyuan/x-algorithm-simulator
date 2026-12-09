@@ -1,16 +1,21 @@
 {
   "name": "x-algorithm-simulator",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "node scripts/run-e2e.mjs",
     "check": "npm run lint && npm run build && npm run test:e2e",
+    "check:fast": "npm run lint && npm run build && npm run test:fast",
     "preview": "vite preview",
     "test:e2e": "node scripts/run-e2e.mjs",
+    "test:fast": "node scripts/run-e2e.mjs --fast",
     "test:dom-recovery": "node scripts/run-e2e.mjs --dom-recovery"
   },
   "dependencies": {
