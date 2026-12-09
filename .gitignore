@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 drafts
+# Ignore heavy E2E compressed trace artifacts (~50 MB total) while keeping report.json and screenshots trackable.
+artifacts/e2e/*.json.gz
+artifacts/e2e-fast/
+artifacts/source-budget-check/
 *.local
 
 # Editor directories and files
