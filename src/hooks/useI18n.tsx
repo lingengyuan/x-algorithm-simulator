@@ -1,35 +1,25 @@
 import { useState, useCallback, useEffect, createContext, useContext, ReactNode } from 'react';
 import { getLanguage, setLanguage as saveLanguage } from '@/utils/storage';
-import { UPSTREAM_SNAPSHOT } from '@/data/upstreamSnapshot';
 
 type Translations = Record<string, Record<string, string>>;
 
-// Default translations embedded for immediate availability
 const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
   'en-US': {
     common: {
       appName: 'X Algorithm Simulator',
-      tweetAnalyzer: 'Phoenix Output Explorer',
-      rankingSimulator: 'Ranking Simulator',
+      tweetAnalyzer: 'Post Lab',
+      rankingSimulator: 'For You Simulator',
       weightLab: 'Weight Lab',
       history: 'History',
       reset: 'Reset',
-      analyze: 'Analyze',
-      compare: 'Compare',
-      share: 'Share',
-      download: 'Download',
+      back: 'Back',
       close: 'Close',
       save: 'Save',
-      delete: 'Delete',
-      clear: 'Clear',
       loading: 'Loading...',
       noData: 'No data',
-      language: 'Language',
     },
     analyzer: {
-      title: 'Synthetic Phoenix Output Explorer',
-      subtitle: 'Explore the published output-head contract with local fixtures; this is not production inference or a reach prediction',
-      inputPlaceholder: 'Enter your tweet content...',
+      inputPlaceholder: 'Enter your post content...',
       mediaType: 'Media Type',
       noMedia: 'No Media',
       image: 'Image',
@@ -42,9 +32,7 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       followerCount: 'Follower Count',
       analyzeButton: 'Generate Fixture Outputs',
       compareMode: 'Compare Mode',
-      addTweet: 'Add Tweet',
-      removeTweet: 'Remove',
-      behaviorPredictions: 'Synthetic Behavior Outputs',
+      addTweet: 'Add Post',
       positiveSignals: 'Positive Signals',
       negativeSignals: 'Negative Signals',
       heatScore: 'Synthetic Summary Index',
@@ -52,32 +40,21 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       filterRisks: 'Policy Signals',
     },
     simulator: {
-      title: 'Ranking Simulator',
-      subtitle: `Walk through the pipeline pinned to upstream ${UPSTREAM_SNAPSHOT.shortCommit}`,
+      title: 'For You Simulator',
       selectScenario: 'Select Scenario',
       candidatePool: 'Candidate Pool',
       filterStage: 'Filter Stage',
       scoringStage: 'Scoring Stage',
       finalRanking: 'Post Ranking',
-      finalTimeline: 'Final Timeline',
       step: 'Step',
       of: 'of',
       play: 'Play',
       pause: 'Pause',
-      nextStep: 'Next',
-      prevStep: 'Previous',
-      autoPlay: 'Auto Play',
       speed: 'Speed',
-      inputCount: 'Input',
-      outputCount: 'Output',
       filtered: 'Filtered',
-      passed: 'Passed',
-      tweets: 'tweets',
       inNetwork: 'In Network',
       outOfNetwork: 'Out of Network',
       networkUnknown: 'Network unknown',
-      viewDetails: 'View Details',
-      phoenixScores: 'Phoenix Scores',
       weightedScore: 'Weighted Score',
       diversityScore: 'Diversity Score',
       finalScore: 'Final Score',
@@ -97,8 +74,6 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       loadPreset: 'Load Preset',
       presetName: 'Preset Name',
       liveRanking: 'Live Ranking',
-      scoreChange: 'Score Change',
-      rankChange: 'Rank Change',
     },
     history: {
       title: 'Analysis History',
@@ -108,37 +83,23 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       compare: 'Comparison',
       ranking: 'Ranking Simulation',
     },
-    heatLevel: {
-      low: 'Below average',
-      medium: 'Average',
-      high: 'Above average',
-      viral: 'High synthetic score',
-    },
   },
   'zh-CN': {
     common: {
-      appName: 'X 推荐算法模拟器',
-      tweetAnalyzer: 'Phoenix 输出探索',
+      appName: 'X 算法模拟器',
+      tweetAnalyzer: '发帖测试',
       rankingSimulator: '排序模拟器',
       weightLab: '权重实验室',
       history: '历史记录',
       reset: '重置',
-      analyze: '分析',
-      compare: '对比',
-      share: '分享',
-      download: '下载',
+      back: '返回',
       close: '关闭',
       save: '保存',
-      delete: '删除',
-      clear: '清除',
       loading: '加载中...',
       noData: '暂无数据',
-      language: '语言',
     },
     analyzer: {
-      title: 'Phoenix 模拟输出探索器',
-      subtitle: '用本地测试数据探索公开输出头契约；不代表生产推理或触达预测',
-      inputPlaceholder: '输入你的推文内容...',
+      inputPlaceholder: '输入帖子内容...',
       mediaType: '媒体类型',
       noMedia: '无媒体',
       image: '图片',
@@ -151,9 +112,7 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       followerCount: '粉丝数量',
       analyzeButton: '生成测试输出',
       compareMode: '对比模式',
-      addTweet: '添加推文',
-      removeTweet: '移除',
-      behaviorPredictions: '模拟行为输出',
+      addTweet: '添加帖子',
       positiveSignals: '正向信号',
       negativeSignals: '负向信号',
       heatScore: '模拟汇总指数',
@@ -162,31 +121,20 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
     },
     simulator: {
       title: '排序模拟器',
-      subtitle: `逐步查看与上游 ${UPSTREAM_SNAPSHOT.shortCommit} 对齐的流水线`,
       selectScenario: '选择场景',
       candidatePool: '候选池',
       filterStage: '过滤阶段',
       scoringStage: '评分阶段',
       finalRanking: '帖子排序',
-      finalTimeline: '最终首页流',
       step: '步骤',
       of: '/',
       play: '播放',
       pause: '暂停',
-      nextStep: '下一步',
-      prevStep: '上一步',
-      autoPlay: '自动播放',
       speed: '速度',
-      inputCount: '输入',
-      outputCount: '输出',
       filtered: '已过滤',
-      passed: '通过',
-      tweets: '条推文',
       inNetwork: '关注内',
       outOfNetwork: '关注外',
       networkUnknown: '网络关系未知',
-      viewDetails: '查看详情',
-      phoenixScores: 'Phoenix 分数',
       weightedScore: '加权分数',
       diversityScore: '多样性分数',
       finalScore: '最终分数',
@@ -206,8 +154,6 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       loadPreset: '加载预设',
       presetName: '预设名称',
       liveRanking: '实时排序',
-      scoreChange: '分数变化',
-      rankChange: '排名变化',
     },
     history: {
       title: '分析历史',
@@ -216,12 +162,6 @@ const DEFAULT_TRANSLATIONS: Record<string, Translations> = {
       single: '单条分析',
       compare: '对比分析',
       ranking: '排序模拟',
-    },
-    heatLevel: {
-      low: '偏低',
-      medium: '中等',
-      high: '偏高',
-      viral: '高模拟分',
     },
   },
 };
@@ -237,13 +177,11 @@ export function useI18n() {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  // Change language
   const setLanguage = useCallback((lang: string) => {
     setLanguageState(lang);
     saveLanguage(lang);
   }, []);
 
-  // Get translation by key path (e.g., "common.appName")
   const t = useCallback(
     (key: string, fallback?: string): string => {
       const parts = key.split('.');
@@ -262,7 +200,6 @@ export function useI18n() {
     [translations]
   );
 
-  // Toggle between languages
   const toggleLanguage = useCallback(() => {
     const newLang = language === 'en' ? 'zh' : 'en';
     setLanguage(newLang);
@@ -279,7 +216,6 @@ export function useI18n() {
   };
 }
 
-// Context types
 interface I18nContextType {
   language: string;
   setLanguage: (lang: string) => void;
@@ -306,4 +242,15 @@ export function useTranslation() {
     throw new Error('useTranslation must be used within I18nProvider');
   }
   return context;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePageTitle(titleEn: string, titleZh: string) {
+  const { isZh } = useTranslation();
+
+  useEffect(() => {
+    const appName = isZh ? 'X 算法模拟器' : 'X Algorithm Simulator';
+    const pageTitle = isZh ? titleZh : titleEn;
+    document.title = pageTitle ? `${pageTitle} | ${appName}` : appName;
+  }, [isZh, titleEn, titleZh]);
 }
