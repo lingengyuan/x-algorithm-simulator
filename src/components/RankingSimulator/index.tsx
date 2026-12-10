@@ -42,6 +42,7 @@ import { FILTERS } from '@/core/filters';
 import {
   ADS_DEFAULTS,
   BLENDING_DEFAULTS,
+  RANKING_DEFAULTS,
   UPSTREAM_SNAPSHOT,
   VIDEO_CAROUSEL_DEFAULTS,
 } from '@/data/upstreamSnapshot';
@@ -1055,6 +1056,14 @@ export function RankingSimulator() {
                     <dd>
                       {VIDEO_CAROUSEL_DEFAULTS.enabled
                         ? isZh ? '开启' : 'Enabled'
+                        : isZh ? '关闭' : 'Disabled'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{isZh ? 'VMRanker 内容去重' : 'VMRanker content dedup'}</dt>
+                    <dd>
+                      {RANKING_DEFAULTS.contentDedupEnabled
+                        ? isZh ? '开启（原帖/媒体/MD5）' : 'Enabled (post/media/MD5)'
                         : isZh ? '关闭' : 'Disabled'}
                     </dd>
                   </div>

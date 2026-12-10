@@ -845,6 +845,41 @@ export function generateScenarioTweets(scenario: RankingScenario): TweetCandidat
       techNewsAnchor.brandSafetyVerdict = 'safe';
       techNewsAnchor.safetyLabels = ['GROK_SFA', 'PTOS_REVIEWED'];
     }
+
+    const dedupEligible = candidates.filter((candidate, index) =>
+      index >= 15 &&
+      candidate !== techNewsAnchor &&
+      (candidate.hasImage || candidate.hasVideo) &&
+      !candidate.isRetweet &&
+      (!candidate.inReplyToTweetId ||
+        (candidate.inNetwork === true && Boolean(candidate.ancestors?.length))) &&
+      !candidate.quotedTweetId &&
+      !candidate.nsfwAuthor &&
+      !candidate.subscriptionAuthorId &&
+      !candidate.authorBlocksViewer &&
+      !candidate.quotedAuthorBlocksViewer &&
+      !candidate.safetyLabels?.includes('SOFT_NSFW') &&
+      !candidate.safetyLabels?.includes('GORE_AND_VIOLENCE_HIGH_PRECISION') &&
+      !['109', '104', CURRENT_USER_ID].includes(candidate.authorId) &&
+      !candidate.filteredTopicIds?.includes(TOPICS.crypto) &&
+      candidate.languageCode !== 'es' &&
+      !/crypto|giveaway|spoiler/i.test(candidate.content) &&
+      (Date.now() - candidate.createdAt) / 3_600_000 < 47 &&
+      candidate.visibilityFeatures?.authorState === 'active' &&
+      !candidate.visibilityFeatures?.geoDenyCountries?.length &&
+      !candidate.visibilityFeatures?.authorProtected &&
+      !candidate.visibilityFeatures?.stale &&
+      !candidate.visibilityFeatures?.exclusiveContent
+    );
+    const dedupFirst = dedupEligible[0];
+    const firstRoot = dedupFirst?.ancestors?.[0] ?? dedupFirst?.id;
+    const dedupSecond = dedupEligible.find(
+      (candidate) => candidate !== dedupFirst && (candidate.ancestors?.[0] ?? candidate.id) !== firstRoot
+    );
+    if (dedupFirst && dedupSecond) {
+      dedupFirst.contentMediaMd5s = ['fixture-dedup-md5-01'];
+      dedupSecond.contentMediaMd5s = ['fixture-dedup-md5-01'];
+    }
   }
   return candidates;
 }

@@ -97,6 +97,7 @@ const DISABLED_BY_DEFAULT_QUERY_HYDRATORS = new Set<string>([
   'RecentSearchQueriesQueryHydrator',
   'RecentViewsQueryHydrator',
   'MutualFollowQueryHydrator',
+  'UserNsfwConsumptionQueryHydrator',
 ]);
 
 const CANDIDATE_HYDRATORS = [
@@ -738,9 +739,20 @@ function executePipeline(
   for (const name of CANDIDATE_HYDRATORS) {
     const inputCount = candidates.length;
     const enabled = candidateHydratorEnabled(name, context);
-    const disabledByDefault = name === 'PhoenixReplyAncestorsHydrator' || name === 'PostEngagersHydrator';
+    const disabledByDefault =
+      name === 'PhoenixReplyAncestorsHydrator' ||
+      name === 'PostEngagersHydrator' ||
+      (name === 'SoftNsfwLabelHydrator' &&
+        !HYDRATOR_DEFAULTS.newUserSoftNsfw &&
+        !HYDRATOR_DEFAULTS.nonNsfwConsumerSoftNsfw);
     if (enabled) candidates = hydrateCandidateStage(name, candidates, context);
     const mutatesCandidates = enabled && ACTIVE_CANDIDATE_HYDRATORS.has(name);
+    const disabledDescription = disabledByDefault
+      ? `${name} (disabled by published default)`
+      : `${name} (disabled for this request)`;
+    const disabledDescriptionZh = disabledByDefault
+      ? `${name}（公开默认关闭）`
+      : `${name}（当前请求未启用）`;
     add(step(
       template(
         `hydrator_${slug(name)}`,
@@ -748,8 +760,8 @@ function executePipeline(
         name,
         'hydrator',
         'retrieval',
-        enabled ? name : `${name} (disabled for this request)`,
-        enabled ? name : `${name}（当前请求未启用）`,
+        enabled ? name : disabledDescription,
+        enabled ? name : disabledDescriptionZh,
         { isNoOp: !mutatesCandidates, disabledByDefault }
       ),
       inputCount,
@@ -788,8 +800,8 @@ function executePipeline(
       config.weights.enableVMRanker ? 'VMRanker 价值评分与重排' : 'VMRanker（本地回退）',
       'scorer',
       'scoring',
-      config.weights.enableVMRanker ? 'Cached weighted score → diversity/OON → DPP (off for topics)' : 'RPC failure fixture: local weighted score and cold-start only',
-      config.weights.enableVMRanker ? '复用加权分 → 多样性与关注外系数 → DPP（话题请求关闭）' : 'RPC 失败测试数据：仅本地加权评分与冷启动',
+      config.weights.enableVMRanker ? 'Cached weighted score → diversity/OON → content dedup → DPP (off for topics)' : 'RPC failure fixture: local weighted score and cold-start only',
+      config.weights.enableVMRanker ? '复用加权分 → 多样性与关注外系数 → 内容去重 → DPP（话题请求关闭）' : 'RPC 失败测试数据：仅本地加权评分与冷启动',
       { isNoOp: false }
     ),
     candidates.length,

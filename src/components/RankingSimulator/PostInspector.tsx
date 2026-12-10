@@ -163,6 +163,9 @@ export function PostInspector({ tweet, onClose }: PostInspectorProps) {
                 <dd className="final-score">
                   {tweet.finalScore.toFixed(3)}
                   {tweet.vmRankerSelected ? ' · DPP' : ''}
+                  {tweet.contentDedupReason
+                    ? ` · ${isZh ? '去重' : 'Dedup'} (${tweet.contentDedupReason})`
+                    : ''}
                 </dd>
               </>
             )}

@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: 'c0101e4d732a6dd950a7eddcb428405a01565365',
-  shortCommit: 'c0101e4',
-  releasedAt: '2026-12-08',
-  paramsSyncedAt: '2026-12-07T16:00:33Z',
+  commit: '26cc435747ccf318aa57aba1aa4d0e2960405f91',
+  shortCommit: '26cc435',
+  releasedAt: '2026-12-10',
+  paramsSyncedAt: '2026-12-09T16:00:34Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -52,7 +52,7 @@ export const HYDRATOR_DEFAULTS = {
   postEngagers: false,
   phoenixReplyAncestors: false,
   newUserSoftNsfw: false,
-  nonNsfwConsumerSoftNsfw: true,
+  nonNsfwConsumerSoftNsfw: false,
   bidirectionalFollow: true,
   allAuthorFollow: true,
   engagementCounts: true,
@@ -79,7 +79,7 @@ export const FILTER_DEFAULTS = {
   zeroFavCodivert: false,
   favHoldout: false,
   newUserSoftNsfw: false,
-  nonNsfwConsumerSoftNsfw: true,
+  nonNsfwConsumerSoftNsfw: false,
   newUserMinEngagement: {
     enabled: false,
     // Explicit conditions replace the legacy metric/mode/threshold below when non-empty.
@@ -213,6 +213,9 @@ export const VALUE_MODEL_FIXED_WEIGHTS = {
 
 export const RANKING_DEFAULTS = {
   topicDppEnabled: false,
+  vmRankerSendContentDedupInputs: true,
+  contentDedupEnabled: true,
+  contentDedupUseMd5: true,
   pageDecodeRerank: false,
   pageRlExploration: false,
   rankerVmRank: false,

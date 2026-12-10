@@ -2,7 +2,7 @@
 
 用于交互式理解 X 公开推荐流程的本地模拟器。
 
-固定在 [`xai-org/x-algorithm@c0101e4`](https://github.com/xai-org/x-algorithm/tree/c0101e4d732a6dd950a7eddcb428405a01565365) · [English](README.md)
+固定在 [`xai-org/x-algorithm@26cc435`](https://github.com/xai-org/x-algorithm/tree/26cc435747ccf318aa57aba1aa4d0e2960405f91) · [English](README.md)
 
 ## 项目说明
 
@@ -70,8 +70,8 @@ npm run dev
 ## 模拟范围
 
 - **召回与预算。** 基于确定性本地数据模拟 Thunder、热门帖子、Simclusters（话题/向量相似度）、Phoenix、Phoenix 话题与缓存帖子（>= 500 条启用缓存路径），由 `FairShareRankingFilter` 执行 2,800 条评分预算截断。
-- **过滤与可见性。** 覆盖时效、中英文静音关键词、静音/屏蔽作者、已读与已服务历史（上限 100 个 ID，排除视频轮播历史）、`NonNsfwConsumerSoftNsfwFilter`、`OrganicSameAuthorAdFilter` 与可见性判定。
-- **评分与 VMRanker。** 使用公开 Home Mixer 权重（默认 `share_via_copy_link = 20`、`bidirectional_follow_reply_boost = 15`、`post_video = 0`、`grok_analyze = 0`、`completion = 0`；将 `completion` 调大于 `0` 后对 >30 秒视频生效），应用基于查看者理解语言的冷启动加权、作者多样性衰减、关注外系数及 VMRanker DPP（`theta = 0.65`，话题请求自动跳过）。
+- **过滤与可见性。** 覆盖时效、中英文静音关键词、静音/屏蔽作者、已读与已服务历史（上限 100 个 ID，排除视频轮播历史）、`NonNsfwConsumerSoftNsfwFilter`（公开默认关闭）、`OrganicSameAuthorAdFilter` 与可见性判定。
+- **评分与 VMRanker。** 使用公开 Home Mixer 权重（默认 `share_via_copy_link = 20`、`bidirectional_follow_reply_boost = 15`、`post_video = 0`、`grok_analyze = 0`、`completion = 0`；将 `completion` 调大于 `0` 后对 >30 秒视频生效），应用基于查看者理解语言的冷启动加权、作者多样性衰减、关注外系数、DPP 前 VMRanker 内容去重（原帖/引用帖 ID、媒体 ID 与 MD5）及 VMRanker DPP（`theta = 0.65`，话题请求自动跳过）。
 - **混排。** 默认采用 `slot_spread` 广告混排，在 legacy 品牌安全路径下避免广告紧邻 `medium_risk` / `high_risk`（以及 `low`/`ias` 广告紧邻 `unspecified`）帖子，并插入推荐关注与提示模块。
 
 ## 开发与测试

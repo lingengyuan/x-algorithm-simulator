@@ -2,7 +2,7 @@
   "status": "passed",
   "browser": "ego-browser",
   "baseUrl": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-09T03:22:02.608Z",
+  "startedAt": "2026-12-10T08:37:48.128Z",
   "checks": [
     {
       "name": "deep-links-en",
@@ -11,63 +11,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
@@ -75,7 +75,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ]
         }
       ]
@@ -108,63 +108,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
@@ -172,7 +172,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ]
         }
       ]
@@ -213,5 +213,5 @@
     "same-preset-reload-zh.png",
     "inactive-topic-factor-zh.png"
   ],
-  "completedAt": "2026-12-09T03:22:18.066Z"
+  "completedAt": "2026-12-10T08:38:03.609Z"
 }

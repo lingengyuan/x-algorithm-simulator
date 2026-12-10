@@ -40,6 +40,8 @@ export interface PhoenixScores {
 
 export type VisibilityAction = 'allow' | 'drop' | 'interstitial';
 
+export type ContentDedupReason = 'post' | 'media' | 'md5';
+
 export interface HeadContribution {
   head: string;
   contribution: number;
@@ -228,6 +230,9 @@ export interface TweetCandidate {
   nsfwAuthorAds?: boolean;
   brandSafetyLookupFailed?: boolean;
   tweetTypeMetrics?: number[];
+  contentMediaSourcePostIds?: string[];
+  contentMediaIds?: string[];
+  contentMediaMd5s?: string[];
 
   // Phoenix predicted scores
   phoenixScores: PhoenixScores;
@@ -242,6 +247,7 @@ export interface TweetCandidate {
   coldStartBoosted?: boolean;
   vmRankerSelected?: boolean;
   dppRank?: number;
+  contentDedupReason?: ContentDedupReason;
   slateContext?: SlateContext;
 
   // Filter status

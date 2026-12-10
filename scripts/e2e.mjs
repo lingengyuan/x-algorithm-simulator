@@ -26,7 +26,7 @@ const report = {
   runId: options.get('run'),
   mode,
   status: 'running',
-  upstream: 'c0101e4d732a6dd950a7eddcb428405a01565365',
+  upstream: '26cc435747ccf318aa57aba1aa4d0e2960405f91',
   browser: 'ego-browser',
   startedAt: new Date().toISOString(),
   checks: [],
@@ -175,7 +175,7 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-07T16:00:33Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-09T16:00:34Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en', 'zh']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   const softNsfwHydrator = trace.result.steps.find((step) => step.id === 'hydrator_soft_nsfw_label_');
@@ -183,16 +183,9 @@ async function exportTrace(name) {
   const nonNsfwFilter = trace.result.steps.find((step) => step.id === 'non_nsfw_consumer_soft_nsfw');
   const sameAuthorAdFilter = trace.result.steps.find((step) => step.id === 'organic_same_author_ad');
   assert(softNsfwHydrator && userNsfw && nonNsfwFilter && sameAuthorAdFilter);
-  const forYouNonTopic = !trace.context.inNetworkOnly && trace.context.topicIds.length === 0;
-  if (forYouNonTopic) {
-    assert.equal(userNsfw.description.includes('disabled'), false);
-    assert.equal(softNsfwHydrator.description.includes('disabled'), false);
-    assert(trace.result.finalCandidates.every((candidate) => !(candidate.inNetwork === false && candidate.softNsfw === true)));
-  } else {
-    assert(userNsfw.description.includes('disabled for this request'));
-    assert(softNsfwHydrator.description.includes('disabled for this request'));
-    assert.equal(nonNsfwFilter.outputCount, nonNsfwFilter.inputCount);
-  }
+  assert(userNsfw.description.includes('disabled by published default'));
+  assert(softNsfwHydrator.description.includes('disabled by published default'));
+  assert.equal(nonNsfwFilter.outputCount, nonNsfwFilter.inputCount);
   assert.equal(trace.config.weights.postVideoWeight, 0);
   assert.equal(trace.config.weights.grokAnalyzeWeight, 0);
   assert.equal('reactWithVideoWeight' in trace.config.weights, false);
@@ -519,7 +512,11 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], 'c0101e4');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '26cc435');
+      assert.equal(
+        configValues[label('VMRanker content dedup', 'VMRanker 内容去重')],
+        label('Enabled (post/media/MD5)', '开启（原帖/媒体/MD5）')
+      );
       assert.equal(configValues[label('Ads blender', '广告混排')], 'slot_spread');
       assert.equal(configValues[label('Brand-safety path', '品牌安全路径')], 'Legacy');
       assert.equal(configValues[label('Video carousel', '视频轮播')], label('Disabled', '关闭'));
@@ -540,11 +537,22 @@ try {
       if (lang === 'en') verifyTraceScores(trace);
       verifyContributions(trace);
       const softNsfwStep = trace.result.steps.find((step) => step.id === 'non_nsfw_consumer_soft_nsfw');
-      assert(softNsfwStep && softNsfwStep.outputCount < softNsfwStep.inputCount, 'NonNsfwConsumerSoftNsfwFilter must remove out-of-network soft-NSFW fixture');
+      assert(softNsfwStep && softNsfwStep.outputCount === softNsfwStep.inputCount, 'NonNsfwConsumerSoftNsfwFilter must pass all candidates unchanged by default');
       const sameAuthorAdStep = trace.result.steps.find((step) => step.id === 'organic_same_author_ad');
       assert(sameAuthorAdStep && sameAuthorAdStep.outputCount === sameAuthorAdStep.inputCount - 1, 'OrganicSameAuthorAdFilter must remove the same-author ad fixture');
       assert.equal(trace.result.finalFeedItems.some((item) => item.id === 'module-ad-fixture-ad-same-author'), false);
-      check(`c0101e4-filters-${lang}`, 'NonNsfwConsumerSoftNsfwFilter drops OON soft-NSFW posts and OrganicSameAuthorAdFilter drops same-author ads.');
+      const vmStep = trace.result.steps.find((step) => step.id === 'vm_ranker');
+      assert(vmStep?.details?.summary);
+      assert.equal(vmStep.details.summary.contentDedupEnabled, true);
+      assert.equal(vmStep.details.summary.contentDedupUseMd5, true);
+      assert(vmStep.details.summary.contentDedupDropped > 0, 'VMRanker content dedup must drop duplicate media in default For You run');
+      const dedupedCandidate = trace.result.finalCandidates.find((candidate) =>
+        ['post', 'media', 'md5'].includes(candidate.contentDedupReason)
+      );
+      assert(dedupedCandidate, 'Exported trace must retain at least one content-deduped candidate');
+      assert.equal(dedupedCandidate.finalScore, 0);
+      assert.equal(dedupedCandidate.vmRankerSelected, false);
+      check(`26cc435-filters-and-dedup-${lang}`, 'NonNsfwConsumerSoftNsfwFilter is disabled by default, OrganicSameAuthorAdFilter drops same-author ads, and VMRanker content dedup drops duplicate media.');
       await page.click('[data-testid="final-timeline"] [data-testid="score-contributions"] summary >> nth=0');
       await healthy();
       assert((await page.evaluate(() => document.querySelector('[data-testid="final-timeline"] details[open]')?.innerText))

@@ -37,8 +37,8 @@ const PRE_SCORING_SPECS: readonly FilterTuple[] = [
     'non_nsfw_consumer_soft_nsfw',
     'NonNsfwConsumerSoftNsfwFilter',
     '非敏感内容消费者软 NSFW 过滤器',
-    'Drop out-of-network SOFT_NSFW posts when the viewer is not an NSFW consumer (skipped on In-Network and topic requests).',
-    '当查看者非 NSFW 消费用户时，过滤关注外带 SOFT_NSFW 标签的帖子（仅关注内或话题请求跳过）。',
+    'Disabled by published default; would otherwise drop out-of-network SOFT_NSFW posts when the viewer is not an NSFW consumer.',
+    '公开默认关闭；开启时会在查看者非 NSFW 消费用户时过滤关注外带 SOFT_NSFW 标签的帖子。',
   ],
   [
     'age',

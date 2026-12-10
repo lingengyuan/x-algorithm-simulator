@@ -1,10 +1,10 @@
 {
-  "runId": "1796786522474",
+  "runId": "1796891867974",
   "mode": "full",
   "status": "passed",
-  "upstream": "c0101e4d732a6dd950a7eddcb428405a01565365",
+  "upstream": "26cc435747ccf318aa57aba1aa4d0e2960405f91",
   "browser": "ego-browser",
-  "startedAt": "2026-12-09T03:22:02.593Z",
+  "startedAt": "2026-12-10T08:37:48.097Z",
   "checks": [
     {
       "name": "deep-links-en",
@@ -13,63 +13,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
@@ -77,7 +77,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ]
         }
       ]
@@ -110,63 +110,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ],
           "reloaded": true
         },
@@ -174,7 +174,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-YXnAnjeo.js"
+            "/assets/index-6_LoJ0UQ.js"
           ]
         }
       ]
@@ -271,9 +271,9 @@
       "detail": "Header and configuration show the target commit and published defaults."
     },
     {
-      "name": "c0101e4-filters-en",
+      "name": "26cc435-filters-and-dedup-en",
       "status": "passed",
-      "detail": "NonNsfwConsumerSoftNsfwFilter drops OON soft-NSFW posts and OrganicSameAuthorAdFilter drops same-author ads."
+      "detail": "NonNsfwConsumerSoftNsfwFilter is disabled by default, OrganicSameAuthorAdFilter drops same-author ads, and VMRanker content dedup drops duplicate media."
     },
     {
       "name": "score-contributions-en",
@@ -366,9 +366,9 @@
       "detail": "Header and configuration show the target commit and published defaults."
     },
     {
-      "name": "c0101e4-filters-zh",
+      "name": "26cc435-filters-and-dedup-zh",
       "status": "passed",
-      "detail": "NonNsfwConsumerSoftNsfwFilter drops OON soft-NSFW posts and OrganicSameAuthorAdFilter drops same-author ads."
+      "detail": "NonNsfwConsumerSoftNsfwFilter is disabled by default, OrganicSameAuthorAdFilter drops same-author ads, and VMRanker content dedup drops duplicate media."
     },
     {
       "name": "score-contributions-zh",
@@ -511,7 +511,7 @@
       "detail": {
         "locale": "en-US",
         "replaced": 0,
-        "skipped": 720
+        "skipped": 706
       }
     },
     {
@@ -543,7 +543,7 @@
       "detail": {
         "locale": "zh-CN",
         "replaced": 0,
-        "skipped": 720
+        "skipped": 712
       }
     },
     {
@@ -600,119 +600,119 @@
   "traces": [
     {
       "file": "for-you-en.json.gz",
-      "sha256": "b88bf1b256ee7cfd19267f5bfda372627f4cc81a07bf5fc88e5555a7c07cbb75",
-      "bytes": 90097,
-      "rawBytes": 423531,
-      "rawSha256": "e79d4dd88faa2043fd44957dfb49cd6301245755995ffbf984083d84c7fdbc42",
+      "sha256": "2dafaf1259082f06ca3adc76ee1b9a049bfa2fad1c11bc2461c5a9cd38a9765c",
+      "bytes": 90290,
+      "rawBytes": 424057,
+      "rawSha256": "8d18659acf15ed7adc8e3e4b123146640dab757d413489faf8fcdbc10291221c",
       "timingsMs": {
-        "click": 82,
-        "downloadEvent": 73,
-        "saveAs": 231,
-        "gzip": 4
-      }
-    },
-    {
-      "file": "for-you-zh.json.gz",
-      "sha256": "69a7a46eabff2d38161d32418863085d0687b470aa41a258ed6ffa40c9bb8496",
-      "bytes": 90257,
-      "rawBytes": 423777,
-      "rawSha256": "6944765460c0b1d138fd0588d46a9f9ba616326e68243862f6819955cde52724",
-      "timingsMs": {
-        "click": 77,
+        "click": 79,
         "downloadEvent": 66,
-        "saveAs": 229,
-        "gzip": 4
-      }
-    },
-    {
-      "file": "fallback-zh.json.gz",
-      "sha256": "045ea8cb37bee3ce709aaba80133ea88251a5b45aa652d2f637ad27c592d5cad",
-      "bytes": 83682,
-      "rawBytes": 413846,
-      "rawSha256": "a88e329b5be4cde59b07fa9cde1e1782012cfcec729031b045bd9b97e57e74f5",
-      "timingsMs": {
-        "click": 86,
-        "downloadEvent": 72,
-        "saveAs": 638,
+        "saveAs": 349,
         "gzip": 6
       }
     },
     {
-      "file": "topic-zh.json.gz",
-      "sha256": "899bba0aef24fcc1fc46d127d514d4944eb48645ceadc683a44da745ea7dd136",
-      "bytes": 66648,
-      "rawBytes": 314181,
-      "rawSha256": "e9ac8842663226b9fc3e2316a18dfd31e60c031dbc27a170038d0c9a708b79e6",
+      "file": "for-you-zh.json.gz",
+      "sha256": "cd78432557b00d09b51e51edd146d377798bd066bb8a7ad493c6e5df3c7ca9db",
+      "bytes": 90173,
+      "rawBytes": 424070,
+      "rawSha256": "0c7cdb30d4ffdd6c2a3d1950807c7cd9a64e0f87232c5f18dbc4e23844decb9a",
       "timingsMs": {
-        "click": 90,
-        "downloadEvent": 71,
-        "saveAs": 221,
-        "gzip": 4
+        "click": 79,
+        "downloadEvent": 68,
+        "saveAs": 248,
+        "gzip": 6
       }
     },
     {
-      "file": "ranked-following.json.gz",
-      "sha256": "1b69ec166c7754c02989ce40138edf1d8e38b887d9853ffa3c8619a2488ef3d9",
-      "bytes": 50624,
-      "rawBytes": 277358,
-      "rawSha256": "bba5bce63fb944b4f2cc085ec59ea62c948ec9cdf0b54b4eff0282b8bd48e03e",
+      "file": "fallback-zh.json.gz",
+      "sha256": "43d496fe6c96e3caab404e4e49c74aa8dc4b4f2036b4685fa956e5f20a5c2864",
+      "bytes": 83677,
+      "rawBytes": 414306,
+      "rawSha256": "6fbcb8c2d028275481e31e57c613c1970a2cd1d794f6c83434893bbf6d461b8c",
       "timingsMs": {
-        "click": 100,
-        "downloadEvent": 88,
-        "saveAs": 223,
+        "click": 74,
+        "downloadEvent": 64,
+        "saveAs": 288,
+        "gzip": 5
+      }
+    },
+    {
+      "file": "topic-zh.json.gz",
+      "sha256": "a29c2713a5577487b9cf56d6a10fbc906350d54d6705b42f7ddab781be053226",
+      "bytes": 66681,
+      "rawBytes": 314403,
+      "rawSha256": "22100836a0a820ebed72c348fdc01b669116a9571f369e4362e5ed10536ca76d",
+      "timingsMs": {
+        "click": 88,
+        "downloadEvent": 74,
+        "saveAs": 266,
         "gzip": 2
       }
     },
     {
-      "file": "cached.json.gz",
-      "sha256": "1f1b3bcbc68809fd866aaff6244d20c943e3d46580c0a820a1fe0ff6c75c4714",
-      "bytes": 402679,
-      "rawBytes": 1815726,
-      "rawSha256": "a317698ab01250c52df87a3bdab80dbc34b181cb675ad2c160758473950ffb26",
+      "file": "ranked-following.json.gz",
+      "sha256": "de24f0f51cd3d7ebd6d0563f25c6bd74b8cee64f41f3f5b7de1291b8ecd0ddef",
+      "bytes": 50830,
+      "rawBytes": 280316,
+      "rawSha256": "35f0dae1024a5255116228a537a4881f5e130882bb906633f299e9aacea47e22",
       "timingsMs": {
-        "click": 82,
-        "downloadEvent": 76,
-        "saveAs": 232,
-        "gzip": 16
-      }
-    },
-    {
-      "file": "without-videos.json.gz",
-      "sha256": "d117dda812b7159a8739439b85cf0bb273aee5db9c15b900ef002a7a443bb3f8",
-      "bytes": 69202,
-      "rawBytes": 339123,
-      "rawSha256": "57c7080f0ef12907f567a49746f0299c28369b6386257dc60ae01e9960fee3ca",
-      "timingsMs": {
-        "click": 78,
-        "downloadEvent": 65,
-        "saveAs": 227,
+        "click": 84,
+        "downloadEvent": 71,
+        "saveAs": 269,
         "gzip": 3
       }
     },
     {
-      "file": "source-budget.json.gz",
-      "sha256": "b66d3a4bf675fd105f2a685ff97e257a3f679d2513a19be315e2428deff98e8f",
-      "bytes": 1254540,
-      "rawBytes": 8132197,
-      "rawSha256": "9ad31c77bfd1589baf093e83d1b720deb149d1677a092bed3ac054ab081a25b0",
+      "file": "cached.json.gz",
+      "sha256": "aa7fad9798fc6e947f0dd348ec93f2907467dcfb784eeebfc6128b26f8b852da",
+      "bytes": 402171,
+      "rawBytes": 1817559,
+      "rawSha256": "6c22ea651a4c5bec52d0968de95697ae0247c1bcfe63681ef90119280b61a10a",
       "timingsMs": {
-        "click": 108,
-        "downloadEvent": 106,
-        "saveAs": 253,
-        "gzip": 43
+        "click": 97,
+        "downloadEvent": 89,
+        "saveAs": 346,
+        "gzip": 21
+      }
+    },
+    {
+      "file": "without-videos.json.gz",
+      "sha256": "b051273e8becd771c11cf6bf6810bad97fb0be2303e64cd8e43af7338473083a",
+      "bytes": 69172,
+      "rawBytes": 339419,
+      "rawSha256": "b042d4b0647b094b5d697917710e74e546e16cab93b9fa1547ef00e87eb0eafb",
+      "timingsMs": {
+        "click": 91,
+        "downloadEvent": 76,
+        "saveAs": 264,
+        "gzip": 4
+      }
+    },
+    {
+      "file": "source-budget.json.gz",
+      "sha256": "c4e75b2c3c3e9f7624f45aa16c524a03118ee66d7ec08ee9109c085344927662",
+      "bytes": 1254562,
+      "rawBytes": 8132437,
+      "rawSha256": "a304c9ca414e8939508232b2a86a1b72fbf7f3f02c1f9dfeb864ae378dae6ba0",
+      "timingsMs": {
+        "click": 163,
+        "downloadEvent": 160,
+        "saveAs": 316,
+        "gzip": 42
       }
     }
   ],
   "phaseTimingsMs": {
-    "p2": 15459,
-    "legacyWeightPresets": 1257,
-    "lang-en": 8271,
-    "lang-zh": 10041,
-    "scenarios": 1782,
-    "sourceBudget": 1133,
-    "mobile": 1196,
-    "domRecovery": 10422
+    "p2": 15482,
+    "legacyWeightPresets": 1293,
+    "lang-en": 8538,
+    "lang-zh": 9777,
+    "scenarios": 2016,
+    "sourceBudget": 1210,
+    "mobile": 1204,
+    "domRecovery": 10455
   },
-  "completedAt": "2026-12-09T03:22:52.672Z",
-  "durationMs": 50079
+  "completedAt": "2026-12-10T08:38:38.615Z",
+  "durationMs": 50518
 }

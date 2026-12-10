@@ -1,4 +1,4 @@
-import type { FilterContext, ScorerResult, TweetCandidate, WeightConfig } from '@/core/types';
+import type { ContentDedupReason, FilterContext, ScorerResult, TweetCandidate, WeightConfig } from '@/core/types';
 import { CACHED_POSTS_MIN_COUNT, PHOENIX_DEFAULTS, RANKING_CONSTANTS, RANKING_DEFAULTS } from '@/data/upstreamSnapshot';
 import { computeWeightedScore, createSeededRandom, hashString } from '@/utils/scoring';
 import { extractTimestampFromSnowflake } from '@/utils/snowflake';
@@ -390,21 +390,129 @@ function greedyDpp(kernel: number[][], topK: number): number[] {
   return selected;
 }
 
+interface ContentDedupPassResult {
+  eligibleScores: Map<string, number>;
+  droppedByReason: Record<ContentDedupReason, number>;
+  droppedReasons: Map<string, ContentDedupReason>;
+  totalDropped: number;
+}
+
+function addNonEmpty(target: Set<string>, values: ReadonlyArray<string | undefined>): void {
+  for (const value of values) {
+    if (value) target.add(value);
+  }
+}
+
+export function applyContentDedup(
+  candidates: TweetCandidate[],
+  enabled: boolean,
+  useMd5: boolean
+): ContentDedupPassResult {
+  const eligibleScores = new Map<string, number>();
+  const droppedByReason: Record<ContentDedupReason, number> = { post: 0, media: 0, md5: 0 };
+  const droppedReasons = new Map<string, ContentDedupReason>();
+
+  const finiteCandidates = candidates
+    .map((candidate, index) => ({ candidate, index }))
+    .filter(({ candidate }) => candidate.finalScore !== undefined && Number.isFinite(candidate.finalScore));
+
+  if (!enabled) {
+    for (const { candidate } of finiteCandidates) {
+      eligibleScores.set(candidate.id, candidate.finalScore!);
+    }
+    return { eligibleScores, droppedByReason, droppedReasons, totalDropped: 0 };
+  }
+
+  const sorted = [...finiteCandidates].sort((left, right) =>
+    right.candidate.finalScore! - left.candidate.finalScore! ||
+    left.index - right.index
+  );
+
+  const seenPosts = new Set<string>();
+  const seenMedia = new Set<string>();
+  const seenMd5s = new Set<string>();
+  let totalDropped = 0;
+
+  for (const { candidate } of sorted) {
+    const origPostId = candidate.originalTweetId || candidate.id;
+    const quotedPostId = candidate.quotedTweetId;
+    const sourcePostIds = candidate.contentMediaSourcePostIds ?? [];
+    const mediaIds = candidate.contentMediaIds ?? [];
+    const md5s = candidate.contentMediaMd5s ?? [];
+
+    const postHit =
+      Boolean(origPostId && seenPosts.has(origPostId)) ||
+      Boolean(quotedPostId && seenPosts.has(quotedPostId)) ||
+      sourcePostIds.some((id) => Boolean(id) && seenPosts.has(id));
+    const mediaHit = !postHit && mediaIds.some((id) => Boolean(id) && seenMedia.has(id));
+    const md5Hit = !postHit && !mediaHit && useMd5 && md5s.some((hash) => Boolean(hash) && seenMd5s.has(hash));
+
+    if (postHit || mediaHit || md5Hit) {
+      const reason: ContentDedupReason = postHit ? 'post' : mediaHit ? 'media' : 'md5';
+      droppedReasons.set(candidate.id, reason);
+      droppedByReason[reason] += 1;
+      totalDropped += 1;
+      continue;
+    }
+
+    eligibleScores.set(candidate.id, candidate.finalScore!);
+    addNonEmpty(seenPosts, [origPostId, quotedPostId, ...sourcePostIds]);
+    addNonEmpty(seenMedia, mediaIds);
+    if (useMd5) {
+      addNonEmpty(seenMd5s, md5s);
+    }
+  }
+
+  return { eligibleScores, droppedByReason, droppedReasons, totalDropped };
+}
+
 export function runVMRanker(
   candidates: TweetCandidate[],
   weights: WeightConfig,
   context?: FilterContext
 ): { result: ScorerResult; updatedCandidates: TweetCandidate[] } {
+  const contentDedupEnabled =
+    RANKING_DEFAULTS.vmRankerSendContentDedupInputs && RANKING_DEFAULTS.contentDedupEnabled;
+  const contentDedupUseMd5 = RANKING_DEFAULTS.contentDedupUseMd5;
+  const dedup = applyContentDedup(candidates, contentDedupEnabled, contentDedupUseMd5);
+  const dedupSummary = {
+    contentDedupEnabled,
+    contentDedupUseMd5,
+    contentDedupDropped: dedup.totalDropped,
+    contentDedupDroppedByPost: dedup.droppedByReason.post,
+    contentDedupDroppedByMedia: dedup.droppedByReason.media,
+    contentDedupDroppedByMd5: dedup.droppedByReason.md5,
+  };
+
   if (context?.topicIds.length && !RANKING_DEFAULTS.topicDppEnabled) {
+    const updatedCandidates = candidates.map((candidate) => {
+      const reason = dedup.droppedReasons.get(candidate.id);
+      if (reason) {
+        return {
+          ...candidate,
+          finalScore: 0,
+          vmRankerSelected: false,
+          contentDedupReason: reason,
+        };
+      }
+      return {
+        ...candidate,
+        contentDedupReason: undefined,
+      };
+    });
     return {
-      updatedCandidates: candidates,
+      updatedCandidates,
       result: {
         scorerId: 'vm_ranker',
         scorerName: 'VMRanker',
-        summary: { dppEnabled: false, dppSkipReason: 'topic-request-default' },
-        candidateScores: candidates.map((candidate) => ({
+        summary: {
+          dppEnabled: false,
+          dppSkipReason: 'topic-request-default',
+          ...dedupSummary,
+        },
+        candidateScores: updatedCandidates.map((candidate) => ({
           candidateId: candidate.id,
-          scores: {},
+          scores: { contentDedupDropped: candidate.contentDedupReason ? 1 : 0 },
           finalScore: candidate.finalScore ?? 0,
         })),
       },
@@ -414,9 +522,9 @@ export function runVMRanker(
   const beforeById = new Map(candidates.map((item) => [item.id, item.finalScore ?? 0]));
   const pool = candidates
     .map((candidate, index) => ({ candidate, index }))
-    .filter(({ candidate }) => candidate.finalScore !== undefined)
+    .filter(({ candidate }) => dedup.eligibleScores.has(candidate.id))
     .sort((left, right) =>
-      (right.candidate.finalScore ?? 0) - (left.candidate.finalScore ?? 0) ||
+      dedup.eligibleScores.get(right.candidate.id)! - dedup.eligibleScores.get(left.candidate.id)! ||
       left.index - right.index
     )
     .slice(0, weights.vmRankerMaxSelectedRank);
@@ -426,15 +534,17 @@ export function runVMRanker(
       ...candidate,
       finalScore: 0,
       vmRankerSelected: false,
+      dppRank: undefined,
+      contentDedupReason: dedup.droppedReasons.get(candidate.id),
     }));
     return {
       result: {
         scorerId: 'vm_ranker',
         scorerName: 'VMRanker DPP',
-        summary: { poolSize: 0, selectedCount: 0 },
+        summary: { poolSize: 0, selectedCount: 0, ...dedupSummary },
         candidateScores: updatedCandidates.map((candidate) => ({
           candidateId: candidate.id,
-          scores: { beforeVM: 0, selected: 0 },
+          scores: { beforeVM: beforeById.get(candidate.id) ?? 0, selected: 0 },
           finalScore: 0,
         })),
       },
@@ -478,13 +588,15 @@ export function runVMRanker(
   });
 
   const updatedCandidates = candidates.map((candidate) => {
+    const dedupReason = dedup.droppedReasons.get(candidate.id);
     const dppRank = dppRankById.get(candidate.id);
-    const selected = dppRank !== undefined;
+    const selected = !dedupReason && dppRank !== undefined;
     return {
       ...candidate,
       finalScore: selected ? (candidate.finalScore ?? 0) : 0,
       vmRankerSelected: selected,
-      dppRank,
+      dppRank: selected ? dppRank : undefined,
+      contentDedupReason: dedupReason,
     };
   });
 
@@ -500,6 +612,7 @@ export function runVMRanker(
         poolSize: pool.length,
         selectedCount: dppRankById.size,
         scoreRescaling: theta > 0 ? 'dpp-order-preserving' : 'unchanged-selected-zero-unselected',
+        ...dedupSummary,
       },
       candidateScores: updatedCandidates.map((candidate) => ({
         candidateId: candidate.id,
