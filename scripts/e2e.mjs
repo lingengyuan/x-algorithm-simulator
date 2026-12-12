@@ -26,7 +26,7 @@ const report = {
   runId: options.get('run'),
   mode,
   status: 'running',
-  upstream: '26cc435747ccf318aa57aba1aa4d0e2960405f91',
+  upstream: '0045f531483f4797cfba9f326aa1faec5931761d',
   browser: 'ego-browser',
   startedAt: new Date().toISOString(),
   checks: [],
@@ -175,7 +175,7 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-09T16:00:34Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-10T16:00:53Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en', 'zh']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   const softNsfwHydrator = trace.result.steps.find((step) => step.id === 'hydrator_soft_nsfw_label_');
@@ -512,7 +512,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], '26cc435');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '0045f53');
       assert.equal(
         configValues[label('VMRanker content dedup', 'VMRanker 内容去重')],
         label('Enabled (post/media/MD5)', '开启（原帖/媒体/MD5）')

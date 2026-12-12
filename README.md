@@ -2,7 +2,7 @@
 
 Interactive local simulator for the public X recommendation pipeline.
 
-Pinned to [`xai-org/x-algorithm@26cc435`](https://github.com/xai-org/x-algorithm/tree/26cc435747ccf318aa57aba1aa4d0e2960405f91) · [简体中文](README.zh-CN.md)
+Pinned to [`xai-org/x-algorithm@0045f53`](https://github.com/xai-org/x-algorithm/tree/0045f531483f4797cfba9f326aa1faec5931761d) · [简体中文](README.zh-CN.md)
 
 ## Overview
 

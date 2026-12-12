@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '26cc435747ccf318aa57aba1aa4d0e2960405f91',
-  shortCommit: '26cc435',
-  releasedAt: '2026-12-10',
-  paramsSyncedAt: '2026-12-09T16:00:34Z',
+  commit: '0045f531483f4797cfba9f326aa1faec5931761d',
+  shortCommit: '0045f53',
+  releasedAt: '2026-12-11',
+  paramsSyncedAt: '2026-12-10T16:00:53Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -62,6 +62,7 @@ export const HYDRATOR_DEFAULTS = {
   immersiveEngagementCounts: true,
   // Explicit refresh keeps the cached-posts path only when this is set.
   skipCachedPostsOnExplicitRefresh: false,
+  rescoreCachedPostsOnExplicitRefresh: false,
   // Sends the account age to Phoenix only when on.
   userSignupTime: true,
   semanticIds: true,
