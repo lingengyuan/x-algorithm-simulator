@@ -179,7 +179,7 @@ export const WEIGHT_METADATA: Record<AdjustableWeightKey, WeightMetadata> = {
   postVideoWeight: {
     name: 'Post Video', nameZh: '发布视频',
     description: 'Weight × predicted post-video probability', descriptionZh: '权重 × 预测发布视频概率',
-    min: 0, max: 5, step: 0.01, type: 'positive',
+    min: 0, max: 50, step: 0.01, type: 'positive',
   },
   grokAnalyzeWeight: {
     name: 'Grok Analyze', nameZh: 'Grok 分析',

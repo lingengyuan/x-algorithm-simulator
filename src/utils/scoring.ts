@@ -240,6 +240,9 @@ function apply(value: number | undefined, weight: number): number {
   return (value ?? 0) * weight;
 }
 
+const TOP_HEADS = 3;
+const MIN_HEAD_SHARE = 0.1;
+
 /** Mirrors Home Mixer value_model::weighted_score and xai-value-model fusion. */
 export function computeWeightedScore(
   candidate: TweetCandidate,
@@ -364,15 +367,25 @@ export function computeWeightedScore(
       : combined + weights.negativeScoresOffset;
 
   const totalContribution = positive + negative;
-  const topHeads = terms
-    .sort((left, right) => Math.abs(right[1]) - Math.abs(left[1]))
-    .slice(0, 3)
-    .map(([head, contribution]) => ({
-      head,
-      contribution,
-      share: totalContribution > 0 ? Math.abs(contribution) / totalContribution : 0,
-    }))
-    .filter(({ share }) => share >= 0.1);
+  const headShare = (contribution: number) =>
+    totalContribution > 0 ? Math.abs(contribution) / totalContribution : 0;
+  const sortedTerms = terms.sort((left, right) => Math.abs(right[1]) - Math.abs(left[1]));
+  const top = sortedTerms
+    .slice(0, TOP_HEADS)
+    .filter(([, contribution]) => headShare(contribution) >= MIN_HEAD_SHARE);
+  if (!top.some(([, contribution]) => contribution > 0)) {
+    const positiveTerm = sortedTerms.find(([, contribution]) => contribution > 0);
+    if (positiveTerm) {
+      top.splice(TOP_HEADS - 1);
+      top.push(positiveTerm);
+    }
+  }
+  top.sort((left, right) => Number(left[1] <= 0) - Number(right[1] <= 0));
+  const topHeads = top.map(([head, contribution]) => ({
+    head,
+    contribution,
+    share: headShare(contribution),
+  }));
 
   return {
     topHeads,

@@ -1,6 +1,6 @@
 {
   "baseUrl": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-10T08:38:28.164Z",
+  "startedAt": "2026-12-16T07:02:38.006Z",
   "browser": "ego-browser",
   "mechanism": "Translator-style text-node replacement in the actual application",
   "checks": [
@@ -10,7 +10,7 @@
       "detail": {
         "locale": "en-US",
         "replaced": 0,
-        "skipped": 706
+        "skipped": 712
       }
     },
     {
@@ -42,7 +42,7 @@
       "detail": {
         "locale": "zh-CN",
         "replaced": 0,
-        "skipped": 712
+        "skipped": 706
       }
     },
     {
@@ -82,5 +82,5 @@
     "recovered.png"
   ],
   "status": "passed",
-  "completedAt": "2026-12-10T08:38:38.615Z"
+  "completedAt": "2026-12-16T07:02:48.170Z"
 }

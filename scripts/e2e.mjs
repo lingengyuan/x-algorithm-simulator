@@ -26,7 +26,7 @@ const report = {
   runId: options.get('run'),
   mode,
   status: 'running',
-  upstream: '0045f531483f4797cfba9f326aa1faec5931761d',
+  upstream: '613091db2800fe843e3a3957eb3edf44e71215aa',
   browser: 'ego-browser',
   startedAt: new Date().toISOString(),
   checks: [],
@@ -175,7 +175,7 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-10T16:00:53Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-14T16:00:36Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en', 'zh']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   const softNsfwHydrator = trace.result.steps.find((step) => step.id === 'hydrator_soft_nsfw_label_');
@@ -186,7 +186,7 @@ async function exportTrace(name) {
   assert(userNsfw.description.includes('disabled by published default'));
   assert(softNsfwHydrator.description.includes('disabled by published default'));
   assert.equal(nonNsfwFilter.outputCount, nonNsfwFilter.inputCount);
-  assert.equal(trace.config.weights.postVideoWeight, 0);
+  assert.equal(trace.config.weights.postVideoWeight, 25);
   assert.equal(trace.config.weights.grokAnalyzeWeight, 0);
   assert.equal('reactWithVideoWeight' in trace.config.weights, false);
   assert(trace.rawCandidates.some((candidate) => Number.isFinite(candidate.phoenixScores.postVideoScore)));
@@ -232,7 +232,7 @@ async function exportTrace(name) {
 function verifyTraceScores(trace, fallback = false) {
   const w = trace.config.weights;
   assert.equal(w.favoriteWeight, 0.708);
-  assert.equal(w.notInterestedWeight, -55.72);
+  assert.equal(w.notInterestedWeight, -61.8);
   assert.equal(w.clickDwellTimeWeight, 0.385);
   assert.equal(w.videoOpenWeight, 0);
   assert.equal(w.shareWeight, 2.118);
@@ -264,19 +264,31 @@ function verifyContributions(trace) {
       if (base === 'vqv' && (trace.context.viewerFollowerCount >= 10000 || (candidate.videoDurationMs ?? 0) <= w.minVideoDurationMs)) weight = 0;
       if (base === 'quotedVqv' && w.enableQuotedVqvDurationCheck && (candidate.quotedVideoDurationMs ?? 0) <= w.minVideoDurationMs) weight = 0;
       if (base === 'postUnexplored' && w.postUnexploredInNetworkOnly && !candidate.inNetwork) weight = 0;
-      signed += score * weight;
-      return Math.abs(score * weight);
+      const contribution = score * weight;
+      signed += contribution;
+      return { contribution, abs: Math.abs(contribution) };
     });
     assert(Math.abs(candidate.rawWeightedScore - signed) < 1e-9, `Weighted score does not use the exported weights: ${candidate.id}`);
     const heads = candidate.topHeads;
-    const total = terms.reduce((sum, term) => sum + term, 0);
+    const total = terms.reduce((sum, term) => sum + term.abs, 0);
+    const sortedTerms = [...terms].sort((left, right) => right.abs - left.abs);
+    const share = (term) => total > 0 ? term.abs / total : 0;
+    let expected = sortedTerms.slice(0, 3).filter((term) => share(term) >= 0.1);
+    if (!expected.some((term) => term.contribution > 0)) {
+      const positive = sortedTerms.find((term) => term.contribution > 0);
+      if (positive) {
+        expected = expected.slice(0, 2);
+        expected.push(positive);
+      }
+    }
+    expected.sort((left, right) => Number(left.contribution <= 0) - Number(right.contribution <= 0));
     assert(heads.length <= 3);
     assert.equal(heads.some((head) => head.head === 'video_continuation' || head.head === 'profile_visit_secs'), false);
     assert.equal(new Set(heads.map((head) => head.head)).size, heads.length);
-    for (const [index, head] of heads.entries()) {
+    assert.deepEqual(heads.map((head) => head.contribution), expected.map((term) => term.contribution));
+    for (const head of heads) {
       assert(Number.isFinite(head.contribution) && Number.isFinite(head.share));
-      assert(head.share >= 0.1 && head.share <= 1);
-      if (index) assert(Math.abs(head.contribution) <= Math.abs(heads[index - 1].contribution));
+      assert(head.share >= 0 && head.share <= 1);
       const key = head.head.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
       const score = candidate.phoenixScores[key + 'Score'] ?? candidate.phoenixScores[key];
       const boost = !candidate.inReplyToTweetId && !candidate.originalTweetId && candidate.isMutualFollowAuthor;
@@ -286,7 +298,6 @@ function verifyContributions(trace) {
       assert(Math.abs(head.contribution - score * weight) < 1e-9, `Wrong contribution: ${head.head}`);
       assert(Math.abs(head.share - Math.abs(head.contribution) / total) < 1e-9);
     }
-    assert.equal(heads.length, terms.sort((a, b) => b - a).slice(0, 3).filter((term) => term / total >= 0.1).length);
   }
   assert(trace.result.finalCandidates.some((candidate) => candidate.topHeads.some((head) => head.contribution < 0)));
 }
@@ -377,7 +388,7 @@ try {
       assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), favorite)), 0.708);
       assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), clickDwell)), 0.385);
       if (fastOnly) {
-        assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), '[data-weight="postVideoWeight"] [role="slider"]')), 0);
+        assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), '[data-weight="postVideoWeight"] [role="slider"]')), 25);
         assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), '[data-weight="grokAnalyzeWeight"] [role="slider"]')), 0);
         assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), '[data-weight="completionWeight"] [role="slider"]')), 0);
         await healthy();
@@ -403,9 +414,9 @@ try {
         check(`weights-filter-default-${lang}`, 'Apply pipeline filters defaults on and removes Graphic violence footage.');
 
         const postVideo = '[data-weight="postVideoWeight"] [role="slider"]';
-        assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), postVideo)), 0);
+        assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), postVideo)), 25);
         await page.press(postVideo, 'End');
-        assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), postVideo)), 5);
+        assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), postVideo)), 50);
         await page.waitForSelector('[data-testid="live-rank-row"]');
         assert(await page.evaluate(() => [...document.querySelectorAll('.live-rank-delta')].some((node) => {
           const value = node.textContent.trim();
@@ -414,7 +425,7 @@ try {
         await shot(`post-video-weight-${lang}`);
         await page.click(button(label('Reset to Default', '恢复默认')));
         await healthy();
-        check(`post-video-weight-${lang}`, 'Changing Post Video weight from 0 to 5 changes a visible live-ranking score.');
+        check(`post-video-weight-${lang}`, 'Changing Post Video weight from 25 to 50 changes a visible live-ranking score.');
 
         const grokAnalyze = '[data-weight="grokAnalyzeWeight"] [role="slider"]';
         assert.equal(Number(await page.evaluate((s) => document.querySelector(s).getAttribute('aria-valuenow'), grokAnalyze)), 0);
@@ -512,7 +523,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], '0045f53');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '613091d');
       assert.equal(
         configValues[label('VMRanker content dedup', 'VMRanker 内容去重')],
         label('Enabled (post/media/MD5)', '开启（原帖/媒体/MD5）')
@@ -520,7 +531,7 @@ try {
       assert.equal(configValues[label('Ads blender', '广告混排')], 'slot_spread');
       assert.equal(configValues[label('Brand-safety path', '品牌安全路径')], 'Legacy');
       assert.equal(configValues[label('Video carousel', '视频轮播')], label('Disabled', '关闭'));
-      assert.equal(configValues[label('Post-video weight', '发布视频权重')], '0');
+      assert.equal(configValues[label('Post-video weight', '发布视频权重')], '25');
       check(`upstream-config-${lang}`, 'Header and configuration show the target commit and published defaults.');
       const activeTotal = await page.evaluate(() => document.querySelector('[data-testid="pipeline-progress"]').textContent);
       await page.click('[data-testid="show-all-nodes-toggle"]');

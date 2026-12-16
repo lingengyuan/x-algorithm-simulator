@@ -1,10 +1,10 @@
 {
-  "runId": "1796891867974",
+  "runId": "1797404519484",
   "mode": "full",
   "status": "passed",
-  "upstream": "26cc435747ccf318aa57aba1aa4d0e2960405f91",
+  "upstream": "613091db2800fe843e3a3957eb3edf44e71215aa",
   "browser": "ego-browser",
-  "startedAt": "2026-12-10T08:37:48.097Z",
+  "startedAt": "2026-12-16T07:01:59.645Z",
   "checks": [
     {
       "name": "deep-links-en",
@@ -13,63 +13,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
@@ -77,7 +77,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ]
         }
       ]
@@ -110,63 +110,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ],
           "reloaded": true
         },
@@ -174,7 +174,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-6_LoJ0UQ.js"
+            "/assets/index-B5261qeG.js"
           ]
         }
       ]
@@ -233,7 +233,7 @@
     {
       "name": "post-video-weight-en",
       "status": "passed",
-      "detail": "Changing Post Video weight from 0 to 5 changes a visible live-ranking score."
+      "detail": "Changing Post Video weight from 25 to 50 changes a visible live-ranking score."
     },
     {
       "name": "grok-analyze-weight-en",
@@ -328,7 +328,7 @@
     {
       "name": "post-video-weight-zh",
       "status": "passed",
-      "detail": "Changing Post Video weight from 0 to 5 changes a visible live-ranking score."
+      "detail": "Changing Post Video weight from 25 to 50 changes a visible live-ranking score."
     },
     {
       "name": "grok-analyze-weight-zh",
@@ -462,7 +462,7 @@
       "name": "legacy-nsfw-author-override",
       "status": "passed",
       "detail": {
-        "candidates": 6,
+        "candidates": 7,
         "verdict": "high_risk"
       }
     },
@@ -511,7 +511,7 @@
       "detail": {
         "locale": "en-US",
         "replaced": 0,
-        "skipped": 706
+        "skipped": 712
       }
     },
     {
@@ -543,7 +543,7 @@
       "detail": {
         "locale": "zh-CN",
         "replaced": 0,
-        "skipped": 712
+        "skipped": 706
       }
     },
     {
@@ -600,119 +600,119 @@
   "traces": [
     {
       "file": "for-you-en.json.gz",
-      "sha256": "2dafaf1259082f06ca3adc76ee1b9a049bfa2fad1c11bc2461c5a9cd38a9765c",
-      "bytes": 90290,
-      "rawBytes": 424057,
-      "rawSha256": "8d18659acf15ed7adc8e3e4b123146640dab757d413489faf8fcdbc10291221c",
+      "sha256": "71de459001da1c3957a92c416fd05e48e930858c680f44263a99939f1a97a479",
+      "bytes": 89115,
+      "rawBytes": 423477,
+      "rawSha256": "8bc2fd4818f0ede7c6eee1d7105d385f5fe39987e6f801108f4eeaeb6a6d9f78",
       "timingsMs": {
-        "click": 79,
-        "downloadEvent": 66,
-        "saveAs": 349,
+        "click": 87,
+        "downloadEvent": 71,
+        "saveAs": 220,
         "gzip": 6
       }
     },
     {
       "file": "for-you-zh.json.gz",
-      "sha256": "cd78432557b00d09b51e51edd146d377798bd066bb8a7ad493c6e5df3c7ca9db",
-      "bytes": 90173,
-      "rawBytes": 424070,
-      "rawSha256": "0c7cdb30d4ffdd6c2a3d1950807c7cd9a64e0f87232c5f18dbc4e23844decb9a",
+      "sha256": "0cc868f14b12bba8fce5bb11c2ed559ec6fcff21448908ed26410b59565118ca",
+      "bytes": 90101,
+      "rawBytes": 423773,
+      "rawSha256": "812f7a0a79e9643361a508a2bd86bf2f10f8cbbe0916167024c39e2c377362ce",
       "timingsMs": {
-        "click": 79,
-        "downloadEvent": 68,
-        "saveAs": 248,
-        "gzip": 6
+        "click": 88,
+        "downloadEvent": 79,
+        "saveAs": 219,
+        "gzip": 7
       }
     },
     {
       "file": "fallback-zh.json.gz",
-      "sha256": "43d496fe6c96e3caab404e4e49c74aa8dc4b4f2036b4685fa956e5f20a5c2864",
-      "bytes": 83677,
-      "rawBytes": 414306,
-      "rawSha256": "6fbcb8c2d028275481e31e57c613c1970a2cd1d794f6c83434893bbf6d461b8c",
+      "sha256": "f903d88225bad0edaf3576a6f5e030c2b920c364e8f6d49e95f1aa3800568ba2",
+      "bytes": 83629,
+      "rawBytes": 414361,
+      "rawSha256": "54bb8acfba2f7331f51670ca422ba6a7e5819eb70ce35da06281fd341ab26162",
       "timingsMs": {
-        "click": 74,
-        "downloadEvent": 64,
-        "saveAs": 288,
-        "gzip": 5
+        "click": 94,
+        "downloadEvent": 68,
+        "saveAs": 236,
+        "gzip": 6
       }
     },
     {
       "file": "topic-zh.json.gz",
-      "sha256": "a29c2713a5577487b9cf56d6a10fbc906350d54d6705b42f7ddab781be053226",
-      "bytes": 66681,
-      "rawBytes": 314403,
-      "rawSha256": "22100836a0a820ebed72c348fdc01b669116a9571f369e4362e5ed10536ca76d",
+      "sha256": "44b9aac0a613ea68c1c7721701979fd4d4838e02c9590915e863e472716c0b10",
+      "bytes": 66706,
+      "rawBytes": 314370,
+      "rawSha256": "16895de84013483b8433098acec247331e4446ca19fa4e1450f1f8c4a0669309",
       "timingsMs": {
-        "click": 88,
-        "downloadEvent": 74,
-        "saveAs": 266,
-        "gzip": 2
-      }
-    },
-    {
-      "file": "ranked-following.json.gz",
-      "sha256": "de24f0f51cd3d7ebd6d0563f25c6bd74b8cee64f41f3f5b7de1291b8ecd0ddef",
-      "bytes": 50830,
-      "rawBytes": 280316,
-      "rawSha256": "35f0dae1024a5255116228a537a4881f5e130882bb906633f299e9aacea47e22",
-      "timingsMs": {
-        "click": 84,
-        "downloadEvent": 71,
-        "saveAs": 269,
-        "gzip": 3
-      }
-    },
-    {
-      "file": "cached.json.gz",
-      "sha256": "aa7fad9798fc6e947f0dd348ec93f2907467dcfb784eeebfc6128b26f8b852da",
-      "bytes": 402171,
-      "rawBytes": 1817559,
-      "rawSha256": "6c22ea651a4c5bec52d0968de95697ae0247c1bcfe63681ef90119280b61a10a",
-      "timingsMs": {
-        "click": 97,
-        "downloadEvent": 89,
-        "saveAs": 346,
-        "gzip": 21
-      }
-    },
-    {
-      "file": "without-videos.json.gz",
-      "sha256": "b051273e8becd771c11cf6bf6810bad97fb0be2303e64cd8e43af7338473083a",
-      "bytes": 69172,
-      "rawBytes": 339419,
-      "rawSha256": "b042d4b0647b094b5d697917710e74e546e16cab93b9fa1547ef00e87eb0eafb",
-      "timingsMs": {
-        "click": 91,
-        "downloadEvent": 76,
-        "saveAs": 264,
+        "click": 76,
+        "downloadEvent": 58,
+        "saveAs": 222,
         "gzip": 4
       }
     },
     {
-      "file": "source-budget.json.gz",
-      "sha256": "c4e75b2c3c3e9f7624f45aa16c524a03118ee66d7ec08ee9109c085344927662",
-      "bytes": 1254562,
-      "rawBytes": 8132437,
-      "rawSha256": "a304c9ca414e8939508232b2a86a1b72fbf7f3f02c1f9dfeb864ae378dae6ba0",
+      "file": "ranked-following.json.gz",
+      "sha256": "383642c9df9edf6cdf1abe0d117c259409f3fbcdc56dd18c8d0115ee23226e9d",
+      "bytes": 50942,
+      "rawBytes": 280336,
+      "rawSha256": "269ddeab179c1fc4bad1498846fee1f1d1101dea691e6b7729666f645be5f3c0",
       "timingsMs": {
-        "click": 163,
-        "downloadEvent": 160,
-        "saveAs": 316,
-        "gzip": 42
+        "click": 75,
+        "downloadEvent": 60,
+        "saveAs": 229,
+        "gzip": 4
+      }
+    },
+    {
+      "file": "cached.json.gz",
+      "sha256": "d6141f3bc3445dc6717c2faeb43c95df6bff15d21a60dcf98476c158a647cd35",
+      "bytes": 403965,
+      "rawBytes": 1817974,
+      "rawSha256": "4350c76c738ce073062fb30a042d5e491fdf731bb3eb20995d230002f6d50780",
+      "timingsMs": {
+        "click": 89,
+        "downloadEvent": 82,
+        "saveAs": 220,
+        "gzip": 19
+      }
+    },
+    {
+      "file": "without-videos.json.gz",
+      "sha256": "c3d2c96044996fc9e0df27890d0e31d8aa9b544e086cd974b56547a340abaaca",
+      "bytes": 69211,
+      "rawBytes": 339624,
+      "rawSha256": "b9596e61b9c0ce349ac82b84ad0e4ca61cd85a8d6b2aef93d1d665fba4f6a91b",
+      "timingsMs": {
+        "click": 94,
+        "downloadEvent": 77,
+        "saveAs": 207,
+        "gzip": 3
+      }
+    },
+    {
+      "file": "source-budget.json.gz",
+      "sha256": "e50ce9e5554ec0985da527798ac6928b2827aad12ad7779ca7bc0e9ae43b789a",
+      "bytes": 1254993,
+      "rawBytes": 8133630,
+      "rawSha256": "cd80d5a98e32529143c0a60c7686d5e3158b1b90f5baf80ce6ef117d2bcdd3c1",
+      "timingsMs": {
+        "click": 157,
+        "downloadEvent": 159,
+        "saveAs": 253,
+        "gzip": 43
       }
     }
   ],
   "phaseTimingsMs": {
-    "p2": 15482,
-    "legacyWeightPresets": 1293,
-    "lang-en": 8538,
-    "lang-zh": 9777,
-    "scenarios": 2016,
-    "sourceBudget": 1210,
-    "mobile": 1204,
-    "domRecovery": 10455
+    "p2": 14981,
+    "legacyWeightPresets": 1207,
+    "lang-en": 8223,
+    "lang-zh": 9438,
+    "scenarios": 1752,
+    "sourceBudget": 1117,
+    "mobile": 1130,
+    "domRecovery": 10165
   },
-  "completedAt": "2026-12-10T08:38:38.615Z",
-  "durationMs": 50518
+  "completedAt": "2026-12-16T07:02:48.170Z",
+  "durationMs": 48525
 }

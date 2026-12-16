@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '0045f531483f4797cfba9f326aa1faec5931761d',
-  shortCommit: '0045f53',
-  releasedAt: '2026-12-11',
-  paramsSyncedAt: '2026-12-10T16:00:53Z',
+  commit: '613091db2800fe843e3a3957eb3edf44e71215aa',
+  shortCommit: '613091d',
+  releasedAt: '2026-12-15',
+  paramsSyncedAt: '2026-12-14T16:00:36Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -18,6 +18,8 @@ export const PHOENIX_DEFAULTS = {
   baseOutputHeadCount: 28,
   excursionOutputHeadCount: 2,
   outputContractHeadCount: 30,
+  // Author engagement counts reach Phoenix only for these clusters.
+  authorCountsClusters: ['Experiment12Fou', 'Experiment5Fou'] as const,
 } as const;
 
 export const SOURCE_DEFAULTS = {
@@ -62,7 +64,8 @@ export const HYDRATOR_DEFAULTS = {
   immersiveEngagementCounts: true,
   // Explicit refresh keeps the cached-posts path only when this is set.
   skipCachedPostsOnExplicitRefresh: false,
-  rescoreCachedPostsOnExplicitRefresh: false,
+  // Always rescore cached posts and skip the cached-critic path when this is set.
+  rescoreCachedPostsAlways: false,
   // Sends the account age to Phoenix only when on.
   userSignupTime: true,
   semanticIds: true,
@@ -122,6 +125,7 @@ export const BLENDING_DEFAULTS = {
 export const ADS_DEFAULTS = {
   enablePageLogging: true,
   brandSafetyVerdictV2: false,
+  brandSafetySfaScore: false,
   // Cache-write TTL only. The simulator records the value and writes no Redis cache.
   historyCacheTtlSecs: 300,
 } as const;
@@ -153,16 +157,16 @@ export const UPSTREAM_DEFAULT_WEIGHTS: WeightConfig = {
   shareViaDmWeight: 5,
   shareViaCopyLinkWeight: 20,
   dwellWeight: 0.05,
-  quoteWeight: 5,
+  quoteWeight: 7,
   quotedClickWeight: 0.05,
   quotedVqvWeight: 0,
   followAuthorWeight: 4,
   postUnexploredWeight: 0.015,
-  postVideoWeight: 0,
+  postVideoWeight: 25,
   grokAnalyzeWeight: 0,
   completionWeight: 0,
 
-  notInterestedWeight: -55.72,
+  notInterestedWeight: -61.8,
   blockAuthorWeight: -31.2,
   muteAuthorWeight: -58.8,
   reportWeight: -234,
@@ -219,6 +223,10 @@ export const RANKING_DEFAULTS = {
   contentDedupUseMd5: true,
   pageDecodeRerank: false,
   pageRlExploration: false,
+  postHeadsCard: false,
+  exactPostHeads: false,
+  userDebiasUseAltArtifact: false,
+  maxSeqLengthScoring: 2048,
   rankerVmRank: false,
   rankerVmRankEta: 0,
   rankerVmRankPriorTau: 0.2,

@@ -2,7 +2,7 @@
 
 Interactive local simulator for the public X recommendation pipeline.
 
-Pinned to [`xai-org/x-algorithm@0045f53`](https://github.com/xai-org/x-algorithm/tree/0045f531483f4797cfba9f326aa1faec5931761d) · [简体中文](README.zh-CN.md)
+Pinned to [`xai-org/x-algorithm@613091d`](https://github.com/xai-org/x-algorithm/tree/613091db2800fe843e3a3957eb3edf44e71215aa) · [简体中文](README.zh-CN.md)
 
 ## Overview
 
@@ -71,7 +71,7 @@ Open `http://localhost:5173`.
 
 - **Retrieval and budget.** Deterministic local fixtures model Thunder, Popular Posts, Simclusters (topic/embedding similarity), Phoenix, Phoenix Topics, and Cached Posts (>= 500 cached posts), with `FairShareRankingFilter` enforcing the 2,800-post scoring budget.
 - **Filtering and visibility.** Covers age, English/CJK muted keywords, mute/block, already-seen and served history (`100` IDs max, excluding video-carousel history), `NonNsfwConsumerSoftNsfwFilter` (disabled by published default), `OrganicSameAuthorAdFilter`, and visibility rules.
-- **Scoring and VMRanker.** Applies published Home Mixer weights (`share_via_copy_link = 20`, `bidirectional_follow_reply_boost = 15`, `post_video = 0`, `grok_analyze = 0`, `completion = 0` by default; `completion` boosts >30s videos when raised above `0`), viewer-language-aware cold-start boost, author diversity decay, OON scaling, pre-DPP VMRanker content deduplication (original/quoted post ID, media ID, and MD5), and VMRanker DPP (`theta = 0.65`, skipped on topic requests).
+- **Scoring and VMRanker.** Applies published Home Mixer weights (`share_via_copy_link = 20`, `bidirectional_follow_reply_boost = 15`, `quote = 7`, `post_video = 25`, `not_interested = -61.8`, `grok_analyze = 0`, `completion = 0` by default; `completion` boosts >30s videos when raised above `0`), viewer-language-aware cold-start boost, author diversity decay, OON scaling, pre-DPP VMRanker content deduplication (original/quoted post ID, media ID, and MD5), top-head selection that keeps at least one positive head, and VMRanker DPP (`theta = 0.65`, skipped on topic requests).
 - **Blending.** Uses `slot_spread` ad placement avoiding adjacent `medium_risk` / `high_risk` (and `unspecified` for `low`/`ias` ads) posts under legacy brand-safety verdicts, plus Who-to-Follow and Prompt modules.
 
 ## Development and Testing
