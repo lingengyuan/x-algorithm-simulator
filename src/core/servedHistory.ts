@@ -6,10 +6,13 @@ export function hydrateServedTweetIds(context: FilterContext): string[] {
 
   const cutoff = context.currentTime -
     FILTER_DEFAULTS.servedHistory.durationMinutes * 60_000;
+  const recent = context.servedHistory
+    .filter((entry) => entry.servedAt >= cutoff)
+    .sort((left, right) => right.servedAt - left.servedAt);
   const ids: string[] = [];
 
-  for (const entry of context.servedHistory) {
-    if (entry.servedAt < cutoff || entry.entityType === 'video_carousel_module') continue;
+  for (const entry of recent) {
+    if (entry.entityType === 'video_carousel_module') continue;
     for (const item of entry.items) {
       ids.push(item.tweetId);
       if (item.sourceTweetId) ids.push(item.sourceTweetId);

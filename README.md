@@ -2,7 +2,7 @@
 
 Interactive local simulator for the public X recommendation pipeline.
 
-Pinned to [`xai-org/x-algorithm@613091d`](https://github.com/xai-org/x-algorithm/tree/613091db2800fe843e3a3957eb3edf44e71215aa) · [简体中文](README.zh-CN.md)
+Pinned to [`xai-org/x-algorithm@716b683`](https://github.com/xai-org/x-algorithm/tree/716b683178296a7b109de7c3b16273d7d2ebb040) · [简体中文](README.zh-CN.md)
 
 ## Overview
 
@@ -25,7 +25,7 @@ Current screenshots come from the full E2E run. Additional screenshots and `repo
 - **Post Diagnostic Inspector.** Inspect retrieval sources, filter fate, visibility verdict, brand-safety rating, score breakdown, top contributing heads, and Phoenix predictions on any post.
 - **Live filter toggles and Quick Compose.** Toggle individual filters on or off, expand dropped posts per filter, and inject custom posts into the candidate pool.
 - **Cross-page Post Lab and Weight Lab flow.** Draft or compare posts on `/analyzer` and inject them into `/`, or tune fusion weights on `/weights` and see active weight banners and live deltas across pages.
-- **Unified scoring engine.** `computeWeightedScore` drives Post Lab, Weight Lab, and the For You Simulator from the same Home Mixer fusion formula and 30 Phoenix output heads.
+- **Unified scoring engine.** `computeWeightedScore` drives Post Lab, Weight Lab, and the For You Simulator from the same Home Mixer fusion formula and 31 Phoenix output heads.
 - **Bilingual corpus and lean trace export.** Switch UI and fixtures between English and Chinese, and export compact pipeline JSON traces without 1024-dim embeddings, duplicate `candidateScores`, or per-step candidate snapshots.
 
 ## Requirements
@@ -51,7 +51,7 @@ Open `http://localhost:5173`.
 | Path | Page |
 | --- | --- |
 | `/` | For You Simulator (alias: `/simulator`): interactive timeline, 5-stage pipeline stepper, persona editor, quick compose, and JSON trace export |
-| `/analyzer` | Post Lab: single-post and side-by-side comparison across 30 Phoenix heads (including all 5 negative signals) with weighted breakdown and simulator injection |
+| `/analyzer` | Post Lab: single-post and side-by-side comparison across 31 Phoenix outputs (including all 5 negative signals) with weighted breakdown and simulator injection |
 | `/weights` | Weight Lab: tune Home Mixer weights, diversity, OON, and VMRanker parameters with pipeline-filtered live ranking, baseline pinning, and presets |
 | `/history` | Analysis History: saved single, compare, and ranking runs in browser storage with reload into Post Lab or Simulator |
 
@@ -71,7 +71,7 @@ Open `http://localhost:5173`.
 
 - **Retrieval and budget.** Deterministic local fixtures model Thunder, Popular Posts, Simclusters (topic/embedding similarity), Phoenix, Phoenix Topics, and Cached Posts (>= 500 cached posts), with `FairShareRankingFilter` enforcing the 2,800-post scoring budget.
 - **Filtering and visibility.** Covers age, English/CJK muted keywords, mute/block, already-seen and served history (`100` IDs max, excluding video-carousel history), `NonNsfwConsumerSoftNsfwFilter` (disabled by published default), `OrganicSameAuthorAdFilter`, and visibility rules.
-- **Scoring and VMRanker.** Applies published Home Mixer weights (`share_via_copy_link = 20`, `bidirectional_follow_reply_boost = 15`, `quote = 7`, `post_video = 25`, `not_interested = -61.8`, `grok_analyze = 0`, `completion = 0` by default; `completion` boosts >30s videos when raised above `0`), viewer-language-aware cold-start boost, author diversity decay, OON scaling, pre-DPP VMRanker content deduplication (original/quoted post ID, media ID, and MD5), top-head selection that keeps at least one positive head, and VMRanker DPP (`theta = 0.65`, skipped on topic requests).
+- **Scoring and VMRanker.** Applies published Home Mixer weights (`share_via_copy_link = 20`, `bidirectional_follow_reply_boost = 15`, `quote = 7`, `post_video = 25`, `not_interested = -61.8`, `grok_analyze = 0`, `completion = 0`, `future_time_5m = 0` by default; `completion` boosts >30s videos when raised above `0`), viewer-language-aware cold-start boost, author diversity decay, OON scaling, pre-DPP VMRanker content deduplication (original/quoted post ID, media ID, and MD5), top-head selection that keeps at least one positive head, and VMRanker DPP (`theta = 0.65`, skipped on topic requests).
 - **Blending.** Uses `slot_spread` ad placement avoiding adjacent `medium_risk` / `high_risk` (and `unspecified` for `low`/`ias` ads) posts under legacy brand-safety verdicts, plus Who-to-Follow and Prompt modules.
 
 ## Development and Testing

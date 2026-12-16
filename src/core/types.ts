@@ -35,6 +35,7 @@ export interface PhoenixScores {
   clickDwellTime: number;       // Predicted continuous click-dwell value in seconds
   homeVideoContinuationSecs?: number;
   homeProfileVisitSecs?: number;
+  homeFutureTime5mSecs?: number;
   activeSecs5mResidualNorm?: number; // Legacy saved analyses only.
 }
 

@@ -60,6 +60,8 @@ function getContinuousWeight(key: ContinuousKey, weights?: WeightConfig): number
       return VALUE_MODEL_FIXED_WEIGHTS.videoContinuation;
     case 'homeProfileVisitSecs':
       return VALUE_MODEL_FIXED_WEIGHTS.profileVisitSecs;
+    case 'homeFutureTime5mSecs':
+      return VALUE_MODEL_FIXED_WEIGHTS.futureTime5m;
   }
 }
 

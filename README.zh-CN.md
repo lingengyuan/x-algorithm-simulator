@@ -2,7 +2,7 @@
 
 用于交互式理解 X 公开推荐流程的本地模拟器。
 
-固定在 [`xai-org/x-algorithm@613091d`](https://github.com/xai-org/x-algorithm/tree/613091db2800fe843e3a3957eb3edf44e71215aa) · [English](README.md)
+固定在 [`xai-org/x-algorithm@716b683`](https://github.com/xai-org/x-algorithm/tree/716b683178296a7b109de7c3b16273d7d2ebb040) · [English](README.md)
 
 ## 项目说明
 
@@ -25,7 +25,7 @@
 - **帖子诊断检查器。** 点击任意帖子即可查看召回来源、过滤去向、可见性判定、品牌安全等级、评分拆解、主要贡献输出头与 Phoenix 关键预测概率。
 - **实时过滤开关与快速发帖。** 支持逐项启用或关闭过滤器、展开被过滤帖子列表，并通过快速发帖栏向候选池注入自定义帖子。
 - **跨页面联动流程。** 在发帖测试页（`/analyzer`）生成或对比帖子后直接「投入排序模拟器试跑」，或在权重实验室（`/weights`）调参并跨页同步查看自定义权重横幅与排序变化。
-- **统一加权评分引擎。** 发帖测试、权重实验室与排序模拟器共用同一套 `computeWeightedScore` 计算逻辑与 30 个 Phoenix 输出头。
+- **统一加权评分引擎。** 发帖测试、权重实验室与排序模拟器共用同一套 `computeWeightedScore` 计算逻辑与 31 个 Phoenix 输出头。
 - **双语语料与精简 JSON 导出。** 支持中英文界面与双语测试帖子切换，导出的流程追踪 JSON 自动剥离 1024 维向量、重复 `candidateScores` 与各步骤中间快照。
 
 ## 环境要求
@@ -51,7 +51,7 @@ npm run dev
 | 路径 | 页面 |
 | --- | --- |
 | `/` | 排序模拟器（别名 `/simulator`）：交互式信息流、五阶段流水线步进、查看者画像编辑、快速发帖与流程 JSON 导出 |
-| `/analyzer` | 发帖测试：单帖分析与多帖对比，覆盖 30 个 Phoenix 输出头（含全部 5 个负向信号）、加权拆解与投入模拟器试跑 |
+| `/analyzer` | 发帖测试：单帖分析与多帖对比，覆盖 31 个 Phoenix 输出（含全部 5 个负向信号）、加权拆解与投入模拟器试跑 |
 | `/weights` | 权重实验室：调节 Home Mixer 权重、多样性、关注外与 VMRanker 参数，支持带过滤实时排序、基准固定与预设管理 |
 | `/history` | 分析历史：保存浏览器本地的单帖、对比与模拟记录，支持重新加载到发帖测试或投入模拟器 |
 
@@ -71,7 +71,7 @@ npm run dev
 
 - **召回与预算。** 基于确定性本地数据模拟 Thunder、热门帖子、Simclusters（话题/向量相似度）、Phoenix、Phoenix 话题与缓存帖子（>= 500 条启用缓存路径），由 `FairShareRankingFilter` 执行 2,800 条评分预算截断。
 - **过滤与可见性。** 覆盖时效、中英文静音关键词、静音/屏蔽作者、已读与已服务历史（上限 100 个 ID，排除视频轮播历史）、`NonNsfwConsumerSoftNsfwFilter`（公开默认关闭）、`OrganicSameAuthorAdFilter` 与可见性判定。
-- **评分与 VMRanker。** 使用公开 Home Mixer 权重（默认 `share_via_copy_link = 20`、`bidirectional_follow_reply_boost = 15`、`quote = 7`、`post_video = 25`、`not_interested = -61.8`、`grok_analyze = 0`、`completion = 0`；将 `completion` 调大于 `0` 后对 >30 秒视频生效），应用基于查看者理解语言的冷启动加权、作者多样性衰减、关注外系数、DPP 前 VMRanker 内容去重（原帖/引用帖 ID、媒体 ID 与 MD5）、至少保留一个正向头的主要贡献头选择及 VMRanker DPP（`theta = 0.65`，话题请求自动跳过）。
+- **评分与 VMRanker。** 使用公开 Home Mixer 权重（默认 `share_via_copy_link = 20`、`bidirectional_follow_reply_boost = 15`、`quote = 7`、`post_video = 25`、`not_interested = -61.8`、`grok_analyze = 0`、`completion = 0`、`future_time_5m = 0`；将 `completion` 调大于 `0` 后对 >30 秒视频生效），应用基于查看者理解语言的冷启动加权、作者多样性衰减、关注外系数、DPP 前 VMRanker 内容去重（原帖/引用帖 ID、媒体 ID 与 MD5）、至少保留一个正向头的主要贡献头选择及 VMRanker DPP（`theta = 0.65`，话题请求自动跳过）。
 - **混排。** 默认采用 `slot_spread` 广告混排，在 legacy 品牌安全路径下避免广告紧邻 `medium_risk` / `high_risk`（以及 `low`/`ias` 广告紧邻 `unspecified`）帖子，并插入推荐关注与提示模块。
 
 ## 开发与测试

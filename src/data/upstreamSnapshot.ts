@@ -6,18 +6,18 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '613091db2800fe843e3a3957eb3edf44e71215aa',
-  shortCommit: '613091d',
-  releasedAt: '2026-12-15',
-  paramsSyncedAt: '2026-12-14T16:00:36Z',
+  commit: '716b683178296a7b109de7c3b16273d7d2ebb040',
+  shortCommit: '716b683',
+  releasedAt: '2026-12-16',
+  paramsSyncedAt: '2026-12-15T16:00:45Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
   aggregationType: 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION_ALL_COVERED',
-  // 26 probability heads plus dwell_time and click_dwell_time; excursion adds 2.
-  baseOutputHeadCount: 28,
+  // 26 probability heads plus dwell_time, click_dwell_time, and home_future_time_5m_secs; excursion adds 2.
+  baseOutputHeadCount: 29,
   excursionOutputHeadCount: 2,
-  outputContractHeadCount: 30,
+  outputContractHeadCount: 31,
   // Author engagement counts reach Phoenix only for these clusters.
   authorCountsClusters: ['Experiment12Fou', 'Experiment5Fou'] as const,
 } as const;
@@ -66,6 +66,7 @@ export const HYDRATOR_DEFAULTS = {
   skipCachedPostsOnExplicitRefresh: false,
   // Always rescore cached posts and skip the cached-critic path when this is set.
   rescoreCachedPostsAlways: false,
+  crossAccountSeenFilter: false,
   // Sends the account age to Phoenix only when on.
   userSignupTime: true,
   semanticIds: true,
@@ -78,7 +79,7 @@ export const HYDRATOR_DEFAULTS = {
 export const FILTER_DEFAULTS = {
   maxPostAgeHours: 48,
   enableServedFilterAllRequests: true,
-  servedHistory: { durationMinutes: 10, maxItems: 100 },
+  servedHistory: { durationMinutes: 10, maxItems: 100, crossPlatformServedIds: false },
   fairShareRanking: { enabled: true, budget: 2800 },
   zeroFavCodivert: false,
   favHoldout: false,
@@ -214,6 +215,7 @@ export const RANKING_CONSTANTS = {
 export const VALUE_MODEL_FIXED_WEIGHTS = {
   videoContinuation: 0,
   profileVisitSecs: 0,
+  futureTime5m: 0,
 } as const;
 
 export const RANKING_DEFAULTS = {

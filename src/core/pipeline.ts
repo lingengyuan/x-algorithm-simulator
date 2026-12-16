@@ -87,6 +87,7 @@ const QUERY_HYDRATOR_NAMES = [
   'ExplicitEngagementSignalsQueryHydrator',
   'ImplicitEngagementSignalsQueryHydrator',
   'ImpressionBloomFilterQueryHydrator',
+  'CrossAccountSeenQueryHydrator',
   'IpQueryHydrator',
   'UserInferredGenderQueryHydrator',
   'UserNsfwConsumptionQueryHydrator',
@@ -164,6 +165,7 @@ const SCORED_POSTS_SIDE_EFFECTS = [
   'PhoenixRequestCacheSideEffect',
   // Enabled upstream by default; the simulator records the checkpoint without external writes.
   'TeacherScoreSideEffect',
+  'RecordDeviceAccountSideEffect',
 ] as const;
 
 const FOR_YOU_SIDE_EFFECTS = [
@@ -499,6 +501,9 @@ function queryHydratorEnabled(
       return HYDRATOR_DEFAULTS.implicitEngagementSignals;
     case 'ImpressionBloomFilterQueryHydrator':
       return context.bloomSeenTweetIds.length === 0;
+    case 'CrossAccountSeenQueryHydrator':
+      // Local fixtures carry no device-account state.
+      return false;
     case 'IpQueryHydrator':
       return HYDRATOR_DEFAULTS.ipFeature && Boolean(context.ipAddress?.trim());
     case 'UserInferredGenderQueryHydrator':
@@ -781,7 +786,7 @@ function executePipeline(
   if (context.cachedPostIds.length < CACHED_POSTS_MIN_COUNT) {
     const phoenix = runPhoenixScorer(candidates);
     add(step(
-      template('phoenix', 'PhoenixScorer (synthetic outputs)', 'Phoenix 评分器（模拟输出）', 'scorer', 'scoring', 'Score candidates across 30 Phoenix engagement & dwell heads', '基于 30 个 Phoenix 互动与停留输出头计算候选预测分数', { isNoOp: false }),
+      template('phoenix', 'PhoenixScorer (synthetic outputs)', 'Phoenix 评分器（模拟输出）', 'scorer', 'scoring', 'Score candidates across 31 Phoenix engagement, dwell, and future-time outputs', '基于 31 个 Phoenix 互动、停留与未来时长输出头计算候选预测分数', { isNoOp: false }),
       candidates.length,
       candidates.length,
       phoenix

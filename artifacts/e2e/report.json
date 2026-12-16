@@ -1,10 +1,10 @@
 {
-  "runId": "1797404519484",
+  "runId": "1797405391468",
   "mode": "full",
   "status": "passed",
-  "upstream": "613091db2800fe843e3a3957eb3edf44e71215aa",
+  "upstream": "716b683178296a7b109de7c3b16273d7d2ebb040",
   "browser": "ego-browser",
-  "startedAt": "2026-12-16T07:01:59.645Z",
+  "startedAt": "2026-12-16T07:16:31.643Z",
   "checks": [
     {
       "name": "deep-links-en",
@@ -13,63 +13,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
@@ -77,7 +77,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ]
         }
       ]
@@ -110,63 +110,63 @@
         {
           "path": "/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/simulator/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/analyzer",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/analyzer/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/weights",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/weights/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
         {
           "path": "/history",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": false
         },
         {
           "path": "/history/",
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ],
           "reloaded": true
         },
@@ -174,7 +174,7 @@
           "path": "/nonexistent-route-e2e",
           "status": 404,
           "assets": [
-            "/assets/index-B5261qeG.js"
+            "/assets/index-bcFovBjJ.js"
           ]
         }
       ]
@@ -445,7 +445,7 @@
       "status": "passed",
       "detail": {
         "rawCandidates": 3500,
-        "steps": 106
+        "steps": 107
       }
     },
     {
@@ -511,7 +511,7 @@
       "detail": {
         "locale": "en-US",
         "replaced": 0,
-        "skipped": 712
+        "skipped": 713
       }
     },
     {
@@ -543,7 +543,7 @@
       "detail": {
         "locale": "zh-CN",
         "replaced": 0,
-        "skipped": 706
+        "skipped": 713
       }
     },
     {
@@ -600,119 +600,119 @@
   "traces": [
     {
       "file": "for-you-en.json.gz",
-      "sha256": "71de459001da1c3957a92c416fd05e48e930858c680f44263a99939f1a97a479",
-      "bytes": 89115,
-      "rawBytes": 423477,
-      "rawSha256": "8bc2fd4818f0ede7c6eee1d7105d385f5fe39987e6f801108f4eeaeb6a6d9f78",
+      "sha256": "2740117153893a426a9b64f2f246b171d17373a5cacd8013516ad4b8c4c4873b",
+      "bytes": 91920,
+      "rawBytes": 429334,
+      "rawSha256": "1e6566568aa425f4899c4d558b7a9da254265b8ca3403886b7c52625fc716c70",
       "timingsMs": {
-        "click": 87,
-        "downloadEvent": 71,
-        "saveAs": 220,
+        "click": 92,
+        "downloadEvent": 79,
+        "saveAs": 302,
         "gzip": 6
       }
     },
     {
       "file": "for-you-zh.json.gz",
-      "sha256": "0cc868f14b12bba8fce5bb11c2ed559ec6fcff21448908ed26410b59565118ca",
-      "bytes": 90101,
-      "rawBytes": 423773,
-      "rawSha256": "812f7a0a79e9643361a508a2bd86bf2f10f8cbbe0916167024c39e2c377362ce",
+      "sha256": "b6d35fe670c5d62c621dab5c732e2bd41cd233eba0d0825f77172b0f0d21cf19",
+      "bytes": 91935,
+      "rawBytes": 429295,
+      "rawSha256": "812bf28bebffba4d027bd6f66c0664c1e725624dafebac41f151e65d2e14804c",
       "timingsMs": {
-        "click": 88,
-        "downloadEvent": 79,
-        "saveAs": 219,
-        "gzip": 7
+        "click": 84,
+        "downloadEvent": 74,
+        "saveAs": 212,
+        "gzip": 5
       }
     },
     {
       "file": "fallback-zh.json.gz",
-      "sha256": "f903d88225bad0edaf3576a6f5e030c2b920c364e8f6d49e95f1aa3800568ba2",
-      "bytes": 83629,
-      "rawBytes": 414361,
-      "rawSha256": "54bb8acfba2f7331f51670ca422ba6a7e5819eb70ce35da06281fd341ab26162",
+      "sha256": "71ac9b91f3521e6c5400f633e19e72158b07c2e040c81efbaa049a8bfc87f23c",
+      "bytes": 85681,
+      "rawBytes": 420170,
+      "rawSha256": "bd192ec568d19d2ed3571245858b2043fe369cb80a878fe67c3dc07f1285c7ad",
       "timingsMs": {
-        "click": 94,
-        "downloadEvent": 68,
-        "saveAs": 236,
-        "gzip": 6
+        "click": 88,
+        "downloadEvent": 70,
+        "saveAs": 219,
+        "gzip": 4
       }
     },
     {
       "file": "topic-zh.json.gz",
-      "sha256": "44b9aac0a613ea68c1c7721701979fd4d4838e02c9590915e863e472716c0b10",
-      "bytes": 66706,
-      "rawBytes": 314370,
-      "rawSha256": "16895de84013483b8433098acec247331e4446ca19fa4e1450f1f8c4a0669309",
+      "sha256": "f78226aa85f0fcaa6567c5258ff7633adb46484a46cc188145c8d5b6fadd8dc5",
+      "bytes": 67857,
+      "rawBytes": 319072,
+      "rawSha256": "c5d71b68c77131dc391ef2c2aeba8e8b90b49451874178017da9fa16fab9c47f",
       "timingsMs": {
-        "click": 76,
-        "downloadEvent": 58,
-        "saveAs": 222,
-        "gzip": 4
+        "click": 73,
+        "downloadEvent": 68,
+        "saveAs": 302,
+        "gzip": 2
       }
     },
     {
       "file": "ranked-following.json.gz",
-      "sha256": "383642c9df9edf6cdf1abe0d117c259409f3fbcdc56dd18c8d0115ee23226e9d",
-      "bytes": 50942,
-      "rawBytes": 280336,
-      "rawSha256": "269ddeab179c1fc4bad1498846fee1f1d1101dea691e6b7729666f645be5f3c0",
+      "sha256": "975dcc97b10e2068d9f4248409df9b8213eac57863f8bcb24a92807a2ef7d4d4",
+      "bytes": 51823,
+      "rawBytes": 284320,
+      "rawSha256": "4f3897272591881e69921f9926fc616b7c7f874307cb4ca51b538ecd543cfce7",
       "timingsMs": {
-        "click": 75,
-        "downloadEvent": 60,
-        "saveAs": 229,
-        "gzip": 4
-      }
-    },
-    {
-      "file": "cached.json.gz",
-      "sha256": "d6141f3bc3445dc6717c2faeb43c95df6bff15d21a60dcf98476c158a647cd35",
-      "bytes": 403965,
-      "rawBytes": 1817974,
-      "rawSha256": "4350c76c738ce073062fb30a042d5e491fdf731bb3eb20995d230002f6d50780",
-      "timingsMs": {
-        "click": 89,
-        "downloadEvent": 82,
-        "saveAs": 220,
-        "gzip": 19
-      }
-    },
-    {
-      "file": "without-videos.json.gz",
-      "sha256": "c3d2c96044996fc9e0df27890d0e31d8aa9b544e086cd974b56547a340abaaca",
-      "bytes": 69211,
-      "rawBytes": 339624,
-      "rawSha256": "b9596e61b9c0ce349ac82b84ad0e4ca61cd85a8d6b2aef93d1d665fba4f6a91b",
-      "timingsMs": {
-        "click": 94,
-        "downloadEvent": 77,
-        "saveAs": 207,
+        "click": 82,
+        "downloadEvent": 75,
+        "saveAs": 225,
         "gzip": 3
       }
     },
     {
-      "file": "source-budget.json.gz",
-      "sha256": "e50ce9e5554ec0985da527798ac6928b2827aad12ad7779ca7bc0e9ae43b789a",
-      "bytes": 1254993,
-      "rawBytes": 8133630,
-      "rawSha256": "cd80d5a98e32529143c0a60c7686d5e3158b1b90f5baf80ce6ef117d2bcdd3c1",
+      "file": "cached.json.gz",
+      "sha256": "3acbb57d0bea007c23b684cced69b34594e81a8156c5caad465349630cb4dca3",
+      "bytes": 410526,
+      "rawBytes": 1839020,
+      "rawSha256": "484e412f35644cbdc92368a2890847619b9007abb2fdec0b80a5a4a717d87739",
       "timingsMs": {
-        "click": 157,
-        "downloadEvent": 159,
-        "saveAs": 253,
-        "gzip": 43
+        "click": 100,
+        "downloadEvent": 93,
+        "saveAs": 201,
+        "gzip": 14
+      }
+    },
+    {
+      "file": "without-videos.json.gz",
+      "sha256": "5932e576ac7bdc9061d365f94c1f066538b2119bbac55b1f3f72c40abe1f8b01",
+      "bytes": 70492,
+      "rawBytes": 344644,
+      "rawSha256": "4a90eb5958f5718600df2f11e50f27d91c06c9e8086d30605f029dd4c02f33d2",
+      "timingsMs": {
+        "click": 71,
+        "downloadEvent": 59,
+        "saveAs": 315,
+        "gzip": 4
+      }
+    },
+    {
+      "file": "source-budget.json.gz",
+      "sha256": "1d90dd087bd8589a6d259c4984b243d8fc6cbcb71d6a8fe8266afa31eb79299b",
+      "bytes": 1296185,
+      "rawBytes": 8283013,
+      "rawSha256": "44a689eb3255e2dff8185c6944f0df5723bfe83f66ca899896b81cda4807ef4a",
+      "timingsMs": {
+        "click": 191,
+        "downloadEvent": 189,
+        "saveAs": 251,
+        "gzip": 45
       }
     }
   ],
   "phaseTimingsMs": {
-    "p2": 14981,
-    "legacyWeightPresets": 1207,
-    "lang-en": 8223,
-    "lang-zh": 9438,
-    "scenarios": 1752,
-    "sourceBudget": 1117,
-    "mobile": 1130,
-    "domRecovery": 10165
+    "p2": 14791,
+    "legacyWeightPresets": 1153,
+    "lang-en": 8067,
+    "lang-zh": 9253,
+    "scenarios": 1749,
+    "sourceBudget": 1184,
+    "mobile": 1144,
+    "domRecovery": 10463
   },
-  "completedAt": "2026-12-16T07:02:48.170Z",
-  "durationMs": 48525
+  "completedAt": "2026-12-16T07:17:19.947Z",
+  "durationMs": 48304
 }

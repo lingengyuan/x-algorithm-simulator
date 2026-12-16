@@ -26,7 +26,7 @@ const report = {
   runId: options.get('run'),
   mode,
   status: 'running',
-  upstream: '613091db2800fe843e3a3957eb3edf44e71215aa',
+  upstream: '716b683178296a7b109de7c3b16273d7d2ebb040',
   browser: 'ego-browser',
   startedAt: new Date().toISOString(),
   checks: [],
@@ -175,7 +175,7 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-14T16:00:36Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-15T16:00:45Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en', 'zh']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   const softNsfwHydrator = trace.result.steps.find((step) => step.id === 'hydrator_soft_nsfw_label_');
@@ -193,15 +193,17 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.some((candidate) => Number.isFinite(candidate.phoenixScores.grokAnalyzeScore)));
   assert(trace.rawCandidates.every((candidate) =>
     Number.isFinite(candidate.phoenixScores.homeVideoContinuationSecs) &&
-    Number.isFinite(candidate.phoenixScores.homeProfileVisitSecs)));
+    Number.isFinite(candidate.phoenixScores.homeProfileVisitSecs) &&
+    Number.isFinite(candidate.phoenixScores.homeFutureTime5mSecs)));
   assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.homeVideoContinuationSecs > 0));
   assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.homeProfileVisitSecs > 0));
+  assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.homeFutureTime5mSecs > 0));
   assert(trace.rawCandidates.some((candidate) => candidate.phoenixScores.completionScore > 0));
   assert.equal(trace.config.weights.videoOpenWeight, 0);
   const phoenixStep = trace.result.steps.find((step) => step.id === 'phoenix');
   if (phoenixStep) {
-    assert.equal(phoenixStep.details.summary.outputHeadCount, 30);
-    assert.equal(phoenixStep.details.summary.outputContractHeadCount, 30);
+    assert.equal(phoenixStep.details.summary.outputHeadCount, 31);
+    assert.equal(phoenixStep.details.summary.outputContractHeadCount, 31);
     assert.equal(phoenixStep.details.summary.phoenixAggregationType, 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION_ALL_COVERED');
   }
   assert(trace.rawCandidates.every((candidate) => !('reactWithVideoScore' in candidate.phoenixScores)));
@@ -336,11 +338,13 @@ try {
           .map((node) => node.textContent.trim()),
       }));
       assert(continuous.text.includes(label('Home Video Continuation', '首页视频续看时长')));
-      assert.equal(continuous.values.length, 4);
+      assert(continuous.text.includes(label('Home Future Time 5m', '首页未来 5 分钟时长')));
+      assert.equal(continuous.values.length, 5);
       assert(continuous.values.every((value) => /^\d+\.\d{3} (s|秒)$/.test(value)), `Excursion outputs must be numeric seconds: ${continuous.values}`);
-      const [dwellTime, clickDwellTime, videoContinuation, profileVisit] = continuous.values.map((value) => Number.parseFloat(value));
+      const [dwellTime, clickDwellTime, videoContinuation, profileVisit, futureTime5m] = continuous.values.map((value) => Number.parseFloat(value));
       assert(dwellTime > 0 && clickDwellTime > 0);
       assert(videoContinuation > 0 && profileVisit > 0, 'Enabled home excursion heads must return values');
+      assert(futureTime5m > 0, 'Home future-time-5m output must return seconds');
       assert.equal(continuous.text.includes(label('Disabled / not returned', '未启用 / 未返回')), false);
       assert.equal(continuous.text.includes('Residual'), false);
       await healthy();
@@ -523,7 +527,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], '613091d');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '716b683');
       assert.equal(
         configValues[label('VMRanker content dedup', 'VMRanker 内容去重')],
         label('Enabled (post/media/MD5)', '开启（原帖/媒体/MD5）')
@@ -588,8 +592,9 @@ try {
       const adsUserState = trace.result.steps.find((step) => step.id === 'for_you_query_hydrator_ads_user_state_query_');
       assert(adsUserState && adsUserState.description.includes('disabled'));
       const scoredSideEffects = trace.result.steps.find((step) => step.id === 'scored_posts_side_effects');
-      assert.equal(scoredSideEffects.details.actions.at(-2).name, 'PhoenixRequestCacheSideEffect');
-      assert.equal(scoredSideEffects.details.actions.at(-1).name, 'TeacherScoreSideEffect');
+      assert.equal(scoredSideEffects.details.actions.at(-3).name, 'PhoenixRequestCacheSideEffect');
+      assert.equal(scoredSideEffects.details.actions.at(-2).name, 'TeacherScoreSideEffect');
+      assert.equal(scoredSideEffects.details.actions.at(-1).name, 'RecordDeviceAccountSideEffect');
       assert.equal(scoredSideEffects.details.actions.at(-1).status, 'registered_only');
       const immersive = trace.result.steps.find((step) => step.id === 'query_hydrator_immersive_scoring_sequence_query_');
       assert(immersive && immersive.description.includes('disabled'));

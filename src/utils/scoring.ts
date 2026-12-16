@@ -190,6 +190,8 @@ export function simulatePhoenixScores(
     ? dwellTime * videoOpenScore * (0.7 + rng() * 0.5)
     : 0;
   const homeProfileVisitSecs = dwellTime * profileClickScore * (0.6 + rng() * 0.6);
+  // Drawn last so existing seeded fixture scores stay stable.
+  const homeFutureTime5mSecs = Math.max(0.5, jitter(dwellTime * (0.5 + rng() * 0.9), rng));
 
   return {
     favoriteScore,
@@ -222,6 +224,7 @@ export function simulatePhoenixScores(
     clickDwellTime,
     homeVideoContinuationSecs,
     homeProfileVisitSecs,
+    homeFutureTime5mSecs,
   };
 }
 
@@ -315,6 +318,7 @@ export function computeWeightedScore(
     ['post_unexplored', apply(scores.postUnexploredScore, postUnexploredActive ? weights.postUnexploredWeight : 0)],
     ['post_video', apply(scores.postVideoScore, weights.postVideoWeight)],
     ['grok_analyze', apply(scores.grokAnalyzeScore, weights.grokAnalyzeWeight)],
+    ['future_time_5m', apply(scores.homeFutureTime5mSecs, VALUE_MODEL_FIXED_WEIGHTS.futureTime5m)],
   ];
 
   let positive = 0;
@@ -493,7 +497,7 @@ export function getHeatLevel(score: number): {
 
 type DisplayScoreKey = Exclude<
   keyof PhoenixScores,
-  'dwellTime' | 'clickDwellTime' | 'homeVideoContinuationSecs' | 'homeProfileVisitSecs' | 'activeSecs5mResidualNorm'
+  'dwellTime' | 'clickDwellTime' | 'homeVideoContinuationSecs' | 'homeProfileVisitSecs' | 'homeFutureTime5mSecs' | 'activeSecs5mResidualNorm'
 >;
 
 export const SCORE_LABELS: Record<DisplayScoreKey, {
@@ -534,6 +538,7 @@ export const CONTINUOUS_OUTPUT_LABELS = {
   clickDwellTime: { name: 'Click Dwell', nameZh: '点击后停留时长', unit: 's' },
   homeVideoContinuationSecs: { name: 'Home Video Continuation', nameZh: '首页视频续看时长', unit: 's' },
   homeProfileVisitSecs: { name: 'Home Profile Visit', nameZh: '首页主页访问时长', unit: 's' },
+  homeFutureTime5mSecs: { name: 'Home Future Time 5m', nameZh: '首页未来 5 分钟时长', unit: 's' },
 } as const;
 
 export function contributionLabel(head: string): { name: string; nameZh: string } {
