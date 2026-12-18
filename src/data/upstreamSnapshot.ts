@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '716b683178296a7b109de7c3b16273d7d2ebb040',
-  shortCommit: '716b683',
-  releasedAt: '2026-12-16',
-  paramsSyncedAt: '2026-12-15T16:00:45Z',
+  commit: '309040d8cd96f381f322f477d33d231975821a98',
+  shortCommit: '309040d',
+  releasedAt: '2026-12-17',
+  paramsSyncedAt: '2026-12-16T16:00:39Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -227,6 +227,7 @@ export const RANKING_DEFAULTS = {
   pageRlExploration: false,
   postHeadsCard: false,
   exactPostHeads: false,
+  postHeadsSupplementaryFrame: false,
   userDebiasUseAltArtifact: false,
   maxSeqLengthScoring: 2048,
   rankerVmRank: false,

@@ -2,7 +2,7 @@
 
 用于交互式理解 X 公开推荐流程的本地模拟器。
 
-固定在 [`xai-org/x-algorithm@716b683`](https://github.com/xai-org/x-algorithm/tree/716b683178296a7b109de7c3b16273d7d2ebb040) · [English](README.md)
+固定在 [`xai-org/x-algorithm@309040d`](https://github.com/xai-org/x-algorithm/tree/309040d8cd96f381f322f477d33d231975821a98) · [English](README.md)
 
 ## 项目说明
 
