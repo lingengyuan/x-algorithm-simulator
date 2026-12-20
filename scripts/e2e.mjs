@@ -26,7 +26,7 @@ const report = {
   runId: options.get('run'),
   mode,
   status: 'running',
-  upstream: '309040d8cd96f381f322f477d33d231975821a98',
+  upstream: '706805eb64838b32149655d53aad106794f71122',
   browser: 'ego-browser',
   startedAt: new Date().toISOString(),
   checks: [],
@@ -175,7 +175,7 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-16T16:00:39Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-17T16:00:32Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en', 'zh']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   const softNsfwHydrator = trace.result.steps.find((step) => step.id === 'hydrator_soft_nsfw_label_');
@@ -187,6 +187,7 @@ async function exportTrace(name) {
   assert(softNsfwHydrator.description.includes('disabled by published default'));
   assert.equal(nonNsfwFilter.outputCount, nonNsfwFilter.inputCount);
   assert.equal(trace.config.weights.postVideoWeight, 25);
+  assert.equal(trace.config.weights.postUnexploredWeight, 0.02);
   assert.equal(trace.config.weights.grokAnalyzeWeight, 0);
   assert.equal('reactWithVideoWeight' in trace.config.weights, false);
   assert(trace.rawCandidates.some((candidate) => Number.isFinite(candidate.phoenixScores.postVideoScore)));
@@ -527,7 +528,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], '309040d');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '706805e');
       assert.equal(
         configValues[label('VMRanker content dedup', 'VMRanker 内容去重')],
         label('Enabled (post/media/MD5)', '开启（原帖/媒体/MD5）')

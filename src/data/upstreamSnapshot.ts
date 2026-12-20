@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '309040d8cd96f381f322f477d33d231975821a98',
-  shortCommit: '309040d',
-  releasedAt: '2026-12-17',
-  paramsSyncedAt: '2026-12-16T16:00:39Z',
+  commit: '706805eb64838b32149655d53aad106794f71122',
+  shortCommit: '706805e',
+  releasedAt: '2026-12-18',
+  paramsSyncedAt: '2026-12-17T16:00:32Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -67,6 +67,8 @@ export const HYDRATOR_DEFAULTS = {
   // Always rescore cached posts and skip the cached-critic path when this is set.
   rescoreCachedPostsAlways: false,
   crossAccountSeenFilter: false,
+  // 'none' | 'all' | 'original_posts'; applies only when crossAccountSeenFilter is enabled.
+  crossAccountSeenInNetworkExemption: 'none' as const,
   // Sends the account age to Phoenix only when on.
   userSignupTime: true,
   semanticIds: true,
@@ -136,6 +138,7 @@ export const VIDEO_CAROUSEL_DEFAULTS = {
   seenFilter: true,
   highRiskFilter: true,
   mediumRiskFilter: true,
+  excludedSafetyLabels: [] as readonly string[],
   popularVideoSource: SOURCE_DEFAULTS.popularVideo.enabled,
   position: 6,
   fatigueMinutes: 60,
@@ -162,7 +165,7 @@ export const UPSTREAM_DEFAULT_WEIGHTS: WeightConfig = {
   quotedClickWeight: 0.05,
   quotedVqvWeight: 0,
   followAuthorWeight: 4,
-  postUnexploredWeight: 0.015,
+  postUnexploredWeight: 0.02,
   postVideoWeight: 25,
   grokAnalyzeWeight: 0,
   completionWeight: 0,
