@@ -14,6 +14,7 @@ import { compareRankedCandidates, runPhoenixScorer, runRankingScorer, runVMRanke
 import { createTweetTypeMetrics } from './tweetTypeMetrics';
 import { hydrateVisibility } from './visibility';
 import {
+  ADS_DEFAULTS,
   BLENDING_DEFAULTS,
   CACHED_POSTS_MIN_COUNT,
   HYDRATOR_DEFAULTS,
@@ -165,6 +166,7 @@ const SCORED_POSTS_SIDE_EFFECTS = [
   'PhoenixRequestCacheSideEffect',
   // Enabled upstream by default; the simulator records the checkpoint without external writes.
   'TeacherScoreSideEffect',
+  'ServedPostHeadOutputsCacheSideEffect',
   'RecordDeviceAccountSideEffect',
 ] as const;
 
@@ -924,7 +926,7 @@ function executePipeline(
     ['PastRequestTimestampsQueryHydrator', true, false],
     ['FrameDismissalQueryHydrator', false, true],
     ['UnderTheHoodSettingQueryHydrator', false, true],
-    ['AdsUserStateQueryHydrator', false, true],
+    ['AdsUserStateQueryHydrator', ADS_DEFAULTS.userStateAdLoadEnabled, !ADS_DEFAULTS.userStateAdLoadEnabled],
   ];
   for (const [name, enabled, disabledByDefault] of forYouQueryHydrators) {
     add(step(

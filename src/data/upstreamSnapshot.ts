@@ -6,15 +6,16 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '706805eb64838b32149655d53aad106794f71122',
-  shortCommit: '706805e',
-  releasedAt: '2026-12-18',
-  paramsSyncedAt: '2026-12-17T16:00:32Z',
+  commit: '7e15606a396122627075f34345461fa9090c8ac2',
+  shortCommit: '7e15606',
+  releasedAt: '2026-12-23',
+  paramsSyncedAt: '2026-12-22T16:00:30Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
   aggregationType: 'DENSE_WITH_LONG_DWELL_HOME_EXCURSION_ALL_COVERED',
   // 26 probability heads plus dwell_time, click_dwell_time, and home_future_time_5m_secs; excursion adds 2.
+  // Dormant in-network heads are read separately from ActionName columns 50, 51, 53, 54, 56, 57 (all weight 0).
   baseOutputHeadCount: 29,
   excursionOutputHeadCount: 2,
   outputContractHeadCount: 31,
@@ -87,6 +88,8 @@ export const FILTER_DEFAULTS = {
   favHoldout: false,
   newUserSoftNsfw: false,
   nonNsfwConsumerSoftNsfw: false,
+  // On upstream only for AU/GB viewers opted out of licensed gambling content.
+  licensedGambling: { enabled: false },
   newUserMinEngagement: {
     enabled: false,
     // Explicit conditions replace the legacy metric/mode/threshold below when non-empty.
@@ -95,7 +98,7 @@ export const FILTER_DEFAULTS = {
     useRatio: true,
     threshold: 0.004,
     maxAccountAgeSecs: 1800,
-    maxResurrectionAgeSecs: 1800,
+    maxScoringSeqLength: 0,
   },
   inventoryHoldout: {
     enabled: false,
@@ -131,6 +134,11 @@ export const ADS_DEFAULTS = {
   brandSafetySfaScore: false,
   // Cache-write TTL only. The simulator records the value and writes no Redis cache.
   historyCacheTtlSecs: 300,
+  // Upstream non-empty defaults enable AdsUserStateQueryHydrator on ForYou requests.
+  userStateAdLoadEnabled: true,
+  userStateKeepPct: [100, 100, 100, 100, 100, 100, 86, 86] as const,
+  userStateSpacing: [0, 0, 0, 0, 0, 0, 3, 3] as const,
+  userStateFirstAdAfterPosts: [0, 5, 5, 5, 5, 5, 0, 0] as const,
 } as const;
 
 export const VIDEO_CAROUSEL_DEFAULTS = {
@@ -139,6 +147,7 @@ export const VIDEO_CAROUSEL_DEFAULTS = {
   highRiskFilter: true,
   mediumRiskFilter: true,
   excludedSafetyLabels: [] as readonly string[],
+  semanticIdDedupeLevels: 1,
   popularVideoSource: SOURCE_DEFAULTS.popularVideo.enabled,
   position: 6,
   fatigueMinutes: 60,
@@ -219,11 +228,18 @@ export const VALUE_MODEL_FIXED_WEIGHTS = {
   videoContinuation: 0,
   profileVisitSecs: 0,
   futureTime5m: 0,
+  dormantInNetworkFavorite: 0,
+  dormantInNetworkDwell: 0,
+  dormantInNetworkLargeDwell: 0,
+  dormantInNetworkLargeFavorite: 0,
+  dormantInNetworkRetweet: 0,
+  dormantInNetworkFavoriteOrRetweet: 0,
 } as const;
 
 export const RANKING_DEFAULTS = {
   topicDppEnabled: false,
   vmRankerSendContentDedupInputs: true,
+  vmRankerPropagateQuotedPromotesShares: false,
   contentDedupEnabled: true,
   contentDedupUseMd5: true,
   pageDecodeRerank: false,
@@ -231,6 +247,9 @@ export const RANKING_DEFAULTS = {
   postHeadsCard: false,
   exactPostHeads: false,
   postHeadsSupplementaryFrame: false,
+  servedPostHeadOutputsSlots: [] as readonly string[],
+  servedPostHeadOutputsWindowSeconds: 86_400,
+  servedPostHeadOutputsMaxPages: 300,
   userDebiasUseAltArtifact: false,
   maxSeqLengthScoring: 2048,
   rankerVmRank: false,

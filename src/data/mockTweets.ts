@@ -1088,7 +1088,7 @@ export function getDefaultFilterContext(
     newUserMinEngagementUseRatio: FILTER_DEFAULTS.newUserMinEngagement.useRatio,
     newUserMinEngagementThreshold: FILTER_DEFAULTS.newUserMinEngagement.threshold,
     newUserMinEngagementMaxAccountAgeSecs: FILTER_DEFAULTS.newUserMinEngagement.maxAccountAgeSecs,
-    newUserMinEngagementMaxResurrectionAgeSecs: FILTER_DEFAULTS.newUserMinEngagement.maxResurrectionAgeSecs,
+    newUserMinEngagementMaxScoringSeqLength: FILTER_DEFAULTS.newUserMinEngagement.maxScoringSeqLength,
     enableInventoryHoldout: FILTER_DEFAULTS.inventoryHoldout.enabled,
     inventoryHoldoutOriginalsPercent: FILTER_DEFAULTS.inventoryHoldout.originalsPercent,
     inventoryHoldoutRepliesPercent: FILTER_DEFAULTS.inventoryHoldout.repliesPercent,

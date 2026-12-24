@@ -26,7 +26,7 @@ const report = {
   runId: options.get('run'),
   mode,
   status: 'running',
-  upstream: '706805eb64838b32149655d53aad106794f71122',
+  upstream: '7e15606a396122627075f34345461fa9090c8ac2',
   browser: 'ego-browser',
   startedAt: new Date().toISOString(),
   checks: [],
@@ -175,17 +175,19 @@ async function exportTrace(name) {
   assert(trace.rawCandidates.every((candidate) => !candidate.embedding), 'Exported trace must strip 1024-dim embeddings');
   assert.equal(trace.upstream.commit, report.upstream);
   assert(Number.isFinite(Date.parse(trace.upstream.paramsSyncedAt)));
-  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-17T16:00:32Z');
+  assert.equal(trace.upstream.paramsSyncedAt, '2026-12-22T16:00:30Z');
   assert.deepEqual(trace.context.understoodLanguages, ['en', 'zh']);
   assert(trace.result.steps.some((step) => step.id === 'query_hydrator_understood_languages_query_'));
   const softNsfwHydrator = trace.result.steps.find((step) => step.id === 'hydrator_soft_nsfw_label_');
   const userNsfw = trace.result.steps.find((step) => step.id === 'query_hydrator_user_nsfw_consumption_query_');
   const nonNsfwFilter = trace.result.steps.find((step) => step.id === 'non_nsfw_consumer_soft_nsfw');
+  const gamblingFilter = trace.result.steps.find((step) => step.id === 'licensed_gambling_content');
   const sameAuthorAdFilter = trace.result.steps.find((step) => step.id === 'organic_same_author_ad');
-  assert(softNsfwHydrator && userNsfw && nonNsfwFilter && sameAuthorAdFilter);
+  assert(softNsfwHydrator && userNsfw && nonNsfwFilter && gamblingFilter && sameAuthorAdFilter);
   assert(userNsfw.description.includes('disabled by published default'));
   assert(softNsfwHydrator.description.includes('disabled by published default'));
   assert.equal(nonNsfwFilter.outputCount, nonNsfwFilter.inputCount);
+  assert.equal(gamblingFilter.outputCount, gamblingFilter.inputCount);
   assert.equal(trace.config.weights.postVideoWeight, 25);
   assert.equal(trace.config.weights.postUnexploredWeight, 0.02);
   assert.equal(trace.config.weights.grokAnalyzeWeight, 0);
@@ -528,7 +530,7 @@ try {
       const upstreamLink = await page.evaluate(() => document.querySelector('header a.upstream-link')?.getAttribute('href'));
       assert.equal(upstreamLink, `https://github.com/xai-org/x-algorithm/commit/${report.upstream}`);
       const configValues = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.configuration-list > div')].map((row) => [row.querySelector('dt')?.textContent.trim(), row.querySelector('dd')?.textContent.trim()])));
-      assert.equal(configValues[label('Upstream commit', '上游提交')], '706805e');
+      assert.equal(configValues[label('Upstream commit', '上游提交')], '7e15606');
       assert.equal(
         configValues[label('VMRanker content dedup', 'VMRanker 内容去重')],
         label('Enabled (post/media/MD5)', '开启（原帖/媒体/MD5）')
@@ -591,10 +593,11 @@ try {
         .map((step) => step.name);
       assert.deepEqual(forYouHydrators, ['ServedHistoryQueryHydrator', 'PastRequestTimestampsQueryHydrator', 'FrameDismissalQueryHydrator', 'UnderTheHoodSettingQueryHydrator', 'AdsUserStateQueryHydrator']);
       const adsUserState = trace.result.steps.find((step) => step.id === 'for_you_query_hydrator_ads_user_state_query_');
-      assert(adsUserState && adsUserState.description.includes('disabled'));
+      assert(adsUserState && !adsUserState.description.includes('disabled'));
       const scoredSideEffects = trace.result.steps.find((step) => step.id === 'scored_posts_side_effects');
-      assert.equal(scoredSideEffects.details.actions.at(-3).name, 'PhoenixRequestCacheSideEffect');
-      assert.equal(scoredSideEffects.details.actions.at(-2).name, 'TeacherScoreSideEffect');
+      assert.equal(scoredSideEffects.details.actions.at(-4).name, 'PhoenixRequestCacheSideEffect');
+      assert.equal(scoredSideEffects.details.actions.at(-3).name, 'TeacherScoreSideEffect');
+      assert.equal(scoredSideEffects.details.actions.at(-2).name, 'ServedPostHeadOutputsCacheSideEffect');
       assert.equal(scoredSideEffects.details.actions.at(-1).name, 'RecordDeviceAccountSideEffect');
       assert.equal(scoredSideEffects.details.actions.at(-1).status, 'registered_only');
       const immersive = trace.result.steps.find((step) => step.id === 'query_hydrator_immersive_scoring_sequence_query_');

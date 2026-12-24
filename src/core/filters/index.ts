@@ -118,6 +118,13 @@ const PRE_SCORING_SPECS: readonly FilterTuple[] = [
     '过滤已屏蔽或静音作者、被屏蔽的原帖/引用作者，以及反向屏蔽查看者的帖子。',
   ],
   [
+    'licensed_gambling_content',
+    'LicensedGamblingContentFilter',
+    '持牌赌博内容过滤器',
+    'Disabled by published default; drops posts, reposts, quotes, and replies involving unfollowed licensed gambling accounts for opted-out viewers in AU/GB.',
+    '公开默认关闭；开启时对 AU/GB 等选择退出的查看者过滤涉及未关注持牌赌博账号的帖子、转帖、引用及回复。',
+  ],
+  [
     'video',
     'VideoFilter',
     '视频过滤器',
@@ -135,8 +142,8 @@ const PRE_SCORING_SPECS: readonly FilterTuple[] = [
     'new_user_min_engagement',
     'NewUserMinEngagementFilter',
     '新用户最低互动过滤器',
-    'For new or resurrected accounts inside the configured age window, drop out-of-network posts below the minimum engagement threshold.',
-    '对处于新用户或回流窗口期内的账号，过滤互动量低于最小阈值的关注外帖子。',
+    'For new accounts inside the configured age window and below the max scoring sequence length, drop out-of-network posts below the minimum engagement threshold.',
+    '对处于新用户窗口期且评分序列长度低于上限的账号，过滤互动量低于最小阈值的关注外帖子。',
   ],
   [
     'inventory_holdout',
@@ -590,6 +597,9 @@ export function runFilter(
         !candidate.authorBlocksViewer &&
         !candidate.quotedAuthorBlocksViewer
       );
+    case 'licensed_gambling_content':
+      if (!FILTER_DEFAULTS.licensedGambling.enabled) return unchanged(filter, candidates);
+      return unchanged(filter, candidates);
     case 'video':
       if (!context.excludeVideos) return unchanged(filter, candidates);
       return runPredicateFilter(candidates, filter, (candidate) =>
@@ -602,10 +612,10 @@ export function runFilter(
       return runTopicFilter(candidates, filter, context);
     case 'new_user_min_engagement': {
       const inAgeWindow = context.userAccountAgeSeconds < context.newUserMinEngagementMaxAccountAgeSecs;
-      const inResurrectionWindow = context.resurrectionAgeSeconds !== undefined &&
-        context.resurrectionAgeSeconds >= 0 &&
-        context.resurrectionAgeSeconds < context.newUserMinEngagementMaxResurrectionAgeSecs;
-      if (!context.enableNewUserMinEngagementFilter || (!inAgeWindow && !inResurrectionWindow)) {
+      const belowMaxScoringSeqLength = context.newUserMinEngagementMaxScoringSeqLength === 0 ||
+        context.scoringSeqLength === undefined ||
+        context.scoringSeqLength < context.newUserMinEngagementMaxScoringSeqLength;
+      if (!context.enableNewUserMinEngagementFilter || !inAgeWindow || !belowMaxScoringSeqLength) {
         return unchanged(filter, candidates);
       }
       const values = candidates.map((candidate) => engagementMetric(candidate, context));

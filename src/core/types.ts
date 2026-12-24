@@ -355,7 +355,7 @@ export interface FilterContext {
   isBulkTopicRequest: boolean;
   excludeVideos: boolean;
   userAccountAgeSeconds: number;
-  resurrectionAgeSeconds?: number;
+  scoringSeqLength?: number;
   followedCount: number;
   viewerFollowerCount: number;
   enableServedFilterAllRequests: boolean;
@@ -364,7 +364,7 @@ export interface FilterContext {
   newUserMinEngagementUseRatio: boolean;
   newUserMinEngagementThreshold: number;
   newUserMinEngagementMaxAccountAgeSecs: number;
-  newUserMinEngagementMaxResurrectionAgeSecs: number;
+  newUserMinEngagementMaxScoringSeqLength: number;
   enableInventoryHoldout: boolean;
   inventoryHoldoutOriginalsPercent: number;
   inventoryHoldoutRepliesPercent: number;
