@@ -6,10 +6,10 @@ import type { WeightConfig } from '@/core/types';
  */
 export const UPSTREAM_SNAPSHOT = {
   repository: 'https://github.com/xai-org/x-algorithm',
-  commit: '7e15606a396122627075f34345461fa9090c8ac2',
-  shortCommit: '7e15606',
-  releasedAt: '2026-12-23',
-  paramsSyncedAt: '2026-12-22T16:00:30Z',
+  commit: '303c941ad2758d42e51c1224782d25782e9dcdb6',
+  shortCommit: '303c941',
+  releasedAt: '2026-12-24',
+  paramsSyncedAt: '2026-12-23T16:00:33Z',
 } as const;
 
 export const PHOENIX_DEFAULTS = {
@@ -67,6 +67,8 @@ export const HYDRATOR_DEFAULTS = {
   skipCachedPostsOnExplicitRefresh: false,
   // Always rescore cached posts and skip the cached-critic path when this is set.
   rescoreCachedPostsAlways: false,
+  // Rescore cached posts if a HomeTimelineRanking "Don't like" impression happened after last_scored_at_ms.
+  rescoreCachedPostsAfterDontLike: false,
   crossAccountSeenFilter: false,
   // 'none' | 'all' | 'original_posts'; applies only when crossAccountSeenFilter is enabled.
   crossAccountSeenInNetworkExemption: 'none' as const,

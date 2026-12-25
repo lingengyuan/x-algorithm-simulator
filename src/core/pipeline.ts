@@ -92,6 +92,8 @@ const QUERY_HYDRATOR_NAMES = [
   'IpQueryHydrator',
   'UserInferredGenderQueryHydrator',
   'UserNsfwConsumptionQueryHydrator',
+  // Upstream dependent_query_hydrators runs after the main query hydrators.
+  'DontLikeRescoreQueryHydrator',
 ] as const;
 
 const DISABLED_BY_DEFAULT_QUERY_HYDRATORS = new Set<string>([
@@ -100,6 +102,7 @@ const DISABLED_BY_DEFAULT_QUERY_HYDRATORS = new Set<string>([
   'RecentViewsQueryHydrator',
   'MutualFollowQueryHydrator',
   'UserNsfwConsumptionQueryHydrator',
+  'DontLikeRescoreQueryHydrator',
 ]);
 
 const CANDIDATE_HYDRATORS = [
@@ -513,6 +516,10 @@ function queryHydratorEnabled(
     case 'UserNsfwConsumptionQueryHydrator':
       return HYDRATOR_DEFAULTS.nonNsfwConsumerSoftNsfw &&
         !context.inNetworkOnly && context.topicIds.length === 0;
+    case 'DontLikeRescoreQueryHydrator':
+      // Dependent query hydrator; requires cached-score reuse and the feature switch.
+      return HYDRATOR_DEFAULTS.rescoreCachedPostsAfterDontLike &&
+        context.cachedPostIds.length >= CACHED_POSTS_MIN_COUNT;
     default:
       return true;
   }
